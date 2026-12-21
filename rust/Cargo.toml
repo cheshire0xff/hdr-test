@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["jxr-wasm", "jxr-encode"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.99"
+license = "CC0-1.0"
+publish = false
+
+[workspace.dependencies]
+jxr = "0.5.2"
+half = "2"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+missing_panics_doc = "allow"
+missing_errors_doc = "allow"
+
+[profile.release]
+# The decoder runs in the browser: optimize it fully and keep the module small.
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

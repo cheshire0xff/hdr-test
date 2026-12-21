@@ -1,0 +1,18 @@
+[package]
+name = "jxr-wasm"
+version = "0.1.0"
+description = "Decodes JPEG XR in the browser: float scRGB to RGBA half floats for an HDR WebGPU canvas"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+jxr.workspace = true
+half.workspace = true
+
+[lints]
+workspace = true

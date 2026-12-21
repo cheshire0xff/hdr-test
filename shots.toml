@@ -1,0 +1,50 @@
+# The game screenshots on the page, by their place in the archive:
+# <archive>\<folder or game>\<capture>.avif, as the NVIDIA app named them.
+# local.toml says where the archive is.
+
+[[shot]]
+id = "ghost-sunset"
+game = "Ghost of Tsushima Director's Cut"
+folder = "Ghost of Tsushima  Directors Cut"
+capture = "Ghost of Tsushima  Directors Cut Screenshot 2025.07.10 - 22.13.46.85"
+caption = "Sunset through mist over a torii gate"
+
+[[shot]]
+id = "ff7-sunset"
+game = "Final Fantasy VII Remake"
+folder = "FINAL FANTASY VII REMAKE"
+capture = "FINAL FANTASY VII REMAKE Screenshot 2025.10.05 - 19.56.33.03"
+caption = "Pink sunset over the ruins, with a lens flare"
+
+[[shot]]
+id = "cyberpunk-neon"
+game = "Cyberpunk 2077"
+capture = "Cyberpunk 2077 Screenshot 2025.09.08 - 22.47.59.78"
+caption = "Neon signs and their reflections on a wet street at night"
+
+[[shot]]
+id = "ghost-autumn-sun"
+game = "Ghost of Tsushima Director's Cut"
+folder = "Ghost of Tsushima  Directors Cut"
+capture = "Ghost of Tsushima  Directors Cut Screenshot 2025.07.17 - 02.30.02.79"
+caption = "The sun through autumn trees"
+
+[[shot]]
+id = "uncharted-sun"
+game = "Uncharted: Legacy of Thieves Collection"
+folder = "UNCHARTED  Legacy of Thieves Collection"
+capture = "UNCHARTED  Legacy of Thieves Collection Screenshot 2025.02.01 - 03.23.57.59"
+caption = "The sun low over a jungle valley"
+
+[[shot]]
+id = "cyberpunk-window"
+game = "Cyberpunk 2077"
+capture = "Cyberpunk 2077 Screenshot 2025.09.07 - 22.31.22.57"
+caption = "A dark interior opening onto a bright courtyard"
+
+[[shot]]
+id = "horizon-sky"
+game = "Horizon Forbidden West"
+folder = "Horizon Forbidden West Complete Edition"
+capture = "Horizon Forbidden West Complete Edition Screenshot 2025.11.03 - 16.25.50.81"
+caption = "Midday sky and clouds over a meadow"

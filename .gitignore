@@ -1,0 +1,16 @@
+# This PC's paths.
+local.toml
+
+# Build output: _site/ is a worktree of the gh-pages branch.
+_site/
+_work/
+
+# Tools.
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+rust/target/
+web/node_modules/
+web/dist/

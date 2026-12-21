@@ -1,0 +1,18 @@
+[package]
+name = "jxr-encode"
+version = "0.1.0"
+description = "Writes a JPEG XR file from raw float RGB, for the test charts"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+jxr.workspace = true
+half.workspace = true
+
+[dev-dependencies]
+jxr-wasm = { path = "../jxr-wasm" }
+
+[lints]
+workspace = true

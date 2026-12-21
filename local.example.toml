@@ -1,0 +1,16 @@
+# Copy to local.toml (ignored by git) and fill in this PC's paths.
+
+[tools]
+hdrshot = 'C:\path\to\hdrshot-cli.exe'
+theia_cli = 'theia-cli'
+# libavif's own tools, with gain map support: scripts\build-libavif.cmd builds them.
+avifenc = 'C:\path\to\libavif\build\avifenc.exe'
+avifgainmaputil = 'C:\path\to\libavif\build\avifgainmaputil.exe'
+
+[shots]
+# <archive>\<game>\<capture>.avif: the 10-bit PQ AVIF archive.
+archive = 'D:\path\to\Games'
+# <share>\<game>\<capture> <share's folder name>.jpg: the shared Ultra HDR copies.
+share = 'D:\path\to\Games\_share\white203 peak800 q95 gm90 s1'
+# Folders holding <game>\<capture>.jxr, the NVIDIA app's originals; searched in order.
+originals = ['C:\path\to\NVIDIA']

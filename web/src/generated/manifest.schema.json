@@ -1,0 +1,231 @@
+{
+  "$defs": {
+    "Display": {
+      "description": "How the page shows a file.",
+      "enum": [
+        "img",
+        "jxr-canvas"
+      ],
+      "title": "Display",
+      "type": "string"
+    },
+    "Family": {
+      "description": "How an encoding stores HDR.",
+      "enum": [
+        "raw-hdr",
+        "gain-map",
+        "float",
+        "sdr"
+      ],
+      "title": "Family",
+      "type": "string"
+    },
+    "FileEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "variant": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Variant",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "bytes": {
+          "minimum": 0,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "settings": {
+          "title": "Settings",
+          "type": "string"
+        }
+      },
+      "required": [
+        "variant",
+        "url",
+        "bytes",
+        "settings"
+      ],
+      "title": "FileEntry",
+      "type": "object"
+    },
+    "Subject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/SubjectKind"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "subtitle": {
+          "title": "Subtitle",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "white_bar": {
+          "title": "White Bar",
+          "type": "boolean"
+        },
+        "thumbnail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Thumbnail"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/FileEntry"
+          },
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "subtitle",
+        "description",
+        "width",
+        "height",
+        "white_bar",
+        "thumbnail",
+        "files"
+      ],
+      "title": "Subject",
+      "type": "object"
+    },
+    "SubjectKind": {
+      "enum": [
+        "chart",
+        "shot"
+      ],
+      "title": "SubjectKind",
+      "type": "string"
+    },
+    "VariantInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "family": {
+          "$ref": "#/$defs/Family"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "container": {
+          "title": "Container",
+          "type": "string"
+        },
+        "encoding": {
+          "title": "Encoding",
+          "type": "string"
+        },
+        "signaling": {
+          "title": "Signaling",
+          "type": "string"
+        },
+        "made_with": {
+          "title": "Made With",
+          "type": "string"
+        },
+        "display": {
+          "$ref": "#/$defs/Display"
+        },
+        "notes": {
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "label",
+        "container",
+        "encoding",
+        "signaling",
+        "made_with",
+        "display",
+        "notes"
+      ],
+      "title": "VariantInfo",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "built": {
+      "title": "Built",
+      "type": "string"
+    },
+    "tools": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Tools",
+      "type": "object"
+    },
+    "variants": {
+      "items": {
+        "$ref": "#/$defs/VariantInfo"
+      },
+      "title": "Variants",
+      "type": "array"
+    },
+    "charts": {
+      "items": {
+        "$ref": "#/$defs/Subject"
+      },
+      "title": "Charts",
+      "type": "array"
+    },
+    "shots": {
+      "items": {
+        "$ref": "#/$defs/Subject"
+      },
+      "title": "Shots",
+      "type": "array"
+    }
+  },
+  "required": [
+    "built",
+    "tools",
+    "variants",
+    "charts",
+    "shots"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}
