@@ -1,0 +1,1587 @@
+{
+ "built": "2026-12-22",
+ "tools": {
+  "hdrshot-cli": "2.10.0",
+  "theia-cli": "0.1.0",
+  "libavif (avifenc, avifgainmaputil)": "1.4.2",
+  "jxr crate (JPEG XR)": "0.5.3"
+ },
+ "variants": [
+  {
+   "id": "avif-pq-hdrshot",
+   "family": "raw-hdr",
+   "label": "AVIF, PQ (hdrshot)",
+   "container": "AVIF",
+   "encoding": "10-bit 4:4:4, BT.2020 PQ",
+   "signaling": "nclx 9/16/9, with CLLI and mDCV",
+   "made_with": "hdrshot-cli --format avif --avif-quality 98, as the screenshot archive",
+   "display": "img",
+   "notes": "Absolute: PQ stores nits, so where SDR white lands depends on how the browser places PQ against your display's SDR brightness."
+  },
+  {
+   "id": "avif-pq-cicp",
+   "family": "raw-hdr",
+   "label": "AVIF, PQ, CICP only",
+   "container": "AVIF",
+   "encoding": "10-bit 4:4:4, BT.2020 PQ",
+   "signaling": "nclx 9/16/9 only: no CLLI, mDCV or ICC",
+   "made_with": "avifenc -d 10 -y 444 --cicp 9/16/9 from a 16-bit PQ PNG",
+   "display": "img",
+   "notes": "The same signal without content light levels: a browser that tone-maps by the content's peak may show it differently from the hdrshot file."
+  },
+  {
+   "id": "avif-pq-icc",
+   "family": "raw-hdr",
+   "label": "AVIF, PQ, ICC only",
+   "container": "AVIF",
+   "encoding": "10-bit 4:4:4, BT.2020 PQ",
+   "signaling": "ICC v4.4 profile with a cicp tag; nclx 2/2/9 (primaries and transfer unspecified)",
+   "made_with": "avifenc --icc with this page's Rec. 2100 PQ profile",
+   "display": "img",
+   "notes": "HDR only where the browser reads the profile's cicp tag. Elsewhere the profile's curves show SDR, clipped at 203 nits."
+  },
+  {
+   "id": "avif-hlg",
+   "family": "raw-hdr",
+   "label": "AVIF, HLG",
+   "container": "AVIF",
+   "encoding": "10-bit 4:4:4, BT.2020 HLG, for a 1,000-nit display",
+   "signaling": "nclx 9/18/9",
+   "made_with": "avifenc -d 10 -y 444 --cicp 9/18/9 from a 16-bit HLG PNG",
+   "display": "img",
+   "notes": "HLG is relative and tops out at its 1,000-nit reference display, so the brightest steps of the charts clip in the file itself."
+  },
+  {
+   "id": "png-pq-cicp",
+   "family": "raw-hdr",
+   "label": "PNG, PQ, cICP",
+   "container": "PNG",
+   "encoding": "16-bit RGB, BT.2020 PQ",
+   "signaling": "cICP 9/16/0/1",
+   "made_with": "this page's PNG writer",
+   "display": "img",
+   "notes": "Absolute: PQ stores nits, so where SDR white lands depends on how the browser places PQ against your display's SDR brightness."
+  },
+  {
+   "id": "png-pq-icc",
+   "family": "raw-hdr",
+   "label": "PNG, PQ, ICC only",
+   "container": "PNG",
+   "encoding": "16-bit RGB, BT.2020 PQ",
+   "signaling": "iCCP: ICC v4.4 profile with a cicp tag; no cICP chunk",
+   "made_with": "this page's PNG writer and Rec. 2100 PQ profile",
+   "display": "img",
+   "notes": "HDR only where the browser reads the profile's cicp tag."
+  },
+  {
+   "id": "png-hlg",
+   "family": "raw-hdr",
+   "label": "PNG, HLG, cICP",
+   "container": "PNG",
+   "encoding": "16-bit RGB, BT.2020 HLG, for a 1,000-nit display",
+   "signaling": "cICP 9/18/0/1",
+   "made_with": "this page's PNG writer",
+   "display": "img",
+   "notes": "Relative, like the HLG AVIF."
+  },
+  {
+   "id": "jxl-pq",
+   "family": "raw-hdr",
+   "label": "JPEG XL, PQ",
+   "container": "JPEG XL",
+   "encoding": "lossless 16-bit, BT.2020 PQ",
+   "signaling": "JPEG XL color encoding (PQ)",
+   "made_with": "hdrshot-cli --format jxl",
+   "display": "img",
+   "notes": "Shows only in browsers that decode JPEG XL."
+  },
+  {
+   "id": "jpeg-pq-icc",
+   "family": "raw-hdr",
+   "label": "JPEG, PQ, ICC",
+   "container": "JPEG",
+   "encoding": "8-bit 4:4:4 baseline JPEG holding PQ code values, BT.2020",
+   "signaling": "ICC v4.4 profile with a cicp tag",
+   "made_with": "Pillow, quality 95, with this page's Rec. 2100 PQ profile",
+   "display": "img",
+   "notes": "Eight bits of PQ: expect banding in the ramps and the shadows."
+  },
+  {
+   "id": "uhdr-3ch",
+   "family": "gain-map",
+   "label": "Ultra HDR, 3-channel (Theia)",
+   "container": "JPEG",
+   "encoding": "8-bit SDR base, full-size 3-channel gain map",
+   "signaling": "XMP (hdrgm, GContainer) and ISO 21496-1, MPF",
+   "made_with": "theia-cli ultra-hdr: Theia's SDR look as the base",
+   "display": "img",
+   "notes": "Relative: the base's white is your display's SDR white, and the gain map adds as much as the display's headroom allows."
+  },
+  {
+   "id": "uhdr-3ch-xmp",
+   "family": "gain-map",
+   "label": "Ultra HDR, XMP only",
+   "container": "JPEG",
+   "encoding": "as the 3-channel Ultra HDR",
+   "signaling": "XMP (hdrgm, GContainer) only; the ISO 21496-1 segments removed",
+   "made_with": "the 3-channel Ultra HDR, rewritten by this page's build",
+   "display": "img",
+   "notes": "HDR only where the browser reads Google's original Ultra HDR XMP."
+  },
+  {
+   "id": "uhdr-3ch-iso",
+   "family": "gain-map",
+   "label": "Ultra HDR, ISO only",
+   "container": "JPEG",
+   "encoding": "as the 3-channel Ultra HDR",
+   "signaling": "ISO 21496-1 only; the XMP removed",
+   "made_with": "the 3-channel Ultra HDR, rewritten by this page's build",
+   "display": "img",
+   "notes": "HDR only where the browser reads ISO 21496-1 gain map metadata."
+  },
+  {
+   "id": "uhdr-3ch-quarter",
+   "family": "gain-map",
+   "label": "Ultra HDR, quarter-size map",
+   "container": "JPEG",
+   "encoding": "8-bit SDR base, 3-channel gain map at a quarter of the width and height",
+   "signaling": "XMP and ISO 21496-1, MPF",
+   "made_with": "theia-cli ultra-hdr --gain-map-scale 4",
+   "display": "img",
+   "notes": "A smaller gain map blurs the HDR detail: look for halos around the hidden text."
+  },
+  {
+   "id": "uhdr-1ch",
+   "family": "gain-map",
+   "label": "Ultra HDR, 1-channel (hdrshot)",
+   "container": "JPEG",
+   "encoding": "8-bit 4:4:4 SDR base, full-size 1-channel gain map",
+   "signaling": "XMP (hdrgm, GContainer) and ISO 21496-1, MPF",
+   "made_with": "hdrshot-cli --format ultrahdr: hdrshot's own SDR tone map as the base",
+   "display": "img",
+   "notes": "One gain for all three channels: bright colors can only get brighter, not more saturated, than the base."
+  },
+  {
+   "id": "avif-gm-3ch",
+   "family": "gain-map",
+   "label": "AVIF gain map, 3-channel",
+   "container": "AVIF",
+   "encoding": "8-bit SDR base, 3-channel gain map (tmap)",
+   "signaling": "ISO 21496-1 tmap item, base nclx sRGB",
+   "made_with": "avifgainmaputil convert from the 3-channel Ultra HDR: the same base and gain map in AV1",
+   "display": "img",
+   "notes": "Shows the SDR base in browsers that don't apply AVIF gain maps."
+  },
+  {
+   "id": "avif-gm-1ch",
+   "family": "gain-map",
+   "label": "AVIF gain map, 1-channel",
+   "container": "AVIF",
+   "encoding": "8-bit SDR base, 1-channel gain map (tmap)",
+   "signaling": "ISO 21496-1 tmap item, base nclx sRGB",
+   "made_with": "avifgainmaputil convert from hdrshot's 1-channel Ultra HDR",
+   "display": "img",
+   "notes": "Shows the SDR base in browsers that don't apply AVIF gain maps."
+  },
+  {
+   "id": "avif-gm-hdr-base",
+   "family": "gain-map",
+   "label": "AVIF gain map, HDR base",
+   "container": "AVIF",
+   "encoding": "HDR base (BT.709 primaries, PQ), gain map down to SDR",
+   "signaling": "ISO 21496-1 tmap item, base nclx 1/16",
+   "made_with": "avifgainmaputil convert --swap-base from the 3-channel Ultra HDR",
+   "display": "img",
+   "notes": "Browsers that ignore gain maps show the HDR base as plain PQ; those that apply them map it down to SDR when the screen has no headroom."
+  },
+  {
+   "id": "jxr-float",
+   "family": "float",
+   "label": "JPEG XR, float, decoded here",
+   "container": "JPEG XR",
+   "encoding": "32-bit float RGB, linear scRGB (1.0 is 80 nits), as the NVIDIA app saves",
+   "signaling": "the float pixel format means scRGB",
+   "made_with": "decoded in this page with the jxr crate (WebAssembly), drawn on a WebGPU canvas in extended range",
+   "display": "jxr-canvas",
+   "notes": "1.0 on the canvas is your SDR white, so the page places scRGB against the SDR white set at the top."
+  },
+  {
+   "id": "jxr-half",
+   "family": "float",
+   "label": "JPEG XR, half float, decoded here",
+   "container": "JPEG XR",
+   "encoding": "16-bit float RGBA, linear scRGB, as Windows' own HDR captures",
+   "signaling": "the float pixel format means scRGB",
+   "made_with": "decoded in this page, like the float file",
+   "display": "jxr-canvas",
+   "notes": "Should look exactly like the 32-bit float file."
+  },
+  {
+   "id": "jxr-native",
+   "family": "float",
+   "label": "JPEG XR in <img>",
+   "container": "JPEG XR",
+   "encoding": "the 32-bit float file",
+   "signaling": "the float pixel format means scRGB",
+   "made_with": "the browser's own decoder, if it has one",
+   "display": "img",
+   "notes": "No current browser decodes JPEG XR; a broken image here is the expected result."
+  },
+  {
+   "id": "sdr-clip",
+   "family": "sdr",
+   "label": "SDR, clipped",
+   "container": "PNG",
+   "encoding": "8-bit sRGB",
+   "signaling": "none (sRGB by default)",
+   "made_with": "this page's build: everything above 203 nits becomes white",
+   "display": "img",
+   "notes": "What a clipping SDR display shows: the hidden text is gone."
+  },
+  {
+   "id": "sdr-theia",
+   "family": "sdr",
+   "label": "SDR, Theia's look",
+   "container": "JPEG",
+   "encoding": "8-bit sRGB, quality 95",
+   "signaling": "none (sRGB by default)",
+   "made_with": "theia-cli sdr-jpeg: Hable curve on mean RGB with a fade to white, white 203 nits, peak at most 800 nits",
+   "display": "img",
+   "notes": "Global tone mapping: highlights are compressed rather than clipped, so some hidden text shows even in SDR."
+  },
+  {
+   "id": "sdr-hdrshot",
+   "family": "sdr",
+   "label": "SDR, hdrshot's look",
+   "container": "JPEG",
+   "encoding": "8-bit sRGB, quality 95",
+   "signaling": "none (sRGB by default)",
+   "made_with": "hdrshot-cli --sdr: identity to 75 % of white, extended Reinhard above, white 203 nits",
+   "display": "img",
+   "notes": "Global tone mapping driven by each pixel's brightest channel, which keeps hue but flattens bright colors."
+  },
+  {
+   "id": "sdr-avif",
+   "family": "sdr",
+   "label": "SDR, AVIF",
+   "container": "AVIF",
+   "encoding": "8-bit 4:4:4 sRGB",
+   "signaling": "nclx 1/13/6",
+   "made_with": "avifenc from the clipped SDR PNG",
+   "display": "img",
+   "notes": "Should look exactly like the clipped SDR PNG."
+  }
+ ],
+ "charts": [
+  {
+   "id": "hdr-check",
+   "kind": "chart",
+   "title": "HDR check",
+   "subtitle": "",
+   "description": "A word at 1,000 nits in a band at 203 nits, SDR white. In HDR the band is plain white and the word brighter still. In SDR the word disappears into the white or, where the browser tone-maps HDR down to SDR, stays in a band turned gray.",
+   "width": 1920,
+   "height": 1080,
+   "white_bar": false,
+   "thumbnail": null,
+   "bright_share": 0.0965,
+   "files": [
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/charts/hdr-check/avif-pq-hdrshot.avif",
+     "bytes": 52956,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-cicp",
+     "url": "files/charts/hdr-check/avif-pq-cicp.avif",
+     "bytes": 28654,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-icc",
+     "url": "files/charts/hdr-check/avif-pq-icc.avif",
+     "bytes": 37399,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-hlg",
+     "url": "files/charts/hdr-check/avif-hlg.avif",
+     "bytes": 30842,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "png-pq-cicp",
+     "url": "files/charts/hdr-check/png-pq-cicp.png",
+     "bytes": 73162,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-pq-icc",
+     "url": "files/charts/hdr-check/png-pq-icc.png",
+     "bytes": 77642,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-hlg",
+     "url": "files/charts/hdr-check/png-hlg.png",
+     "bytes": 71345,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxl-pq",
+     "url": "files/charts/hdr-check/jxl-pq.jxl",
+     "bytes": 64087,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jpeg-pq-icc",
+     "url": "files/charts/hdr-check/jpeg-pq-icc.jpg",
+     "bytes": 122062,
+     "settings": "quality 95, 4:4:4"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/charts/hdr-check/uhdr-3ch.jpg",
+     "bytes": 203015,
+     "settings": "SDR white 203, peak cap 203 (the base clips at SDR white), base q95, map q90"
+    },
+    {
+     "variant": "uhdr-3ch-xmp",
+     "url": "files/charts/hdr-check/uhdr-3ch-xmp.jpg",
+     "bytes": 202806,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-iso",
+     "url": "files/charts/hdr-check/uhdr-3ch-iso.jpg",
+     "bytes": 201392,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-quarter",
+     "url": "files/charts/hdr-check/uhdr-3ch-quarter.jpg",
+     "bytes": 126700,
+     "settings": "SDR white 203, peak cap 203, base q95, map q90 at 1/4 size"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/charts/hdr-check/uhdr-1ch.jpg",
+     "bytes": 111192,
+     "settings": "SDR white 203, SDR peak 203 (the base clips at SDR white)"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/charts/hdr-check/avif-gm-3ch.avif",
+     "bytes": 56506,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/charts/hdr-check/avif-gm-1ch.avif",
+     "bytes": 48251,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/charts/hdr-check/avif-gm-hdr-base.avif",
+     "bytes": 63591,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "jxr-float",
+     "url": "files/charts/hdr-check/jxr-float.jxr",
+     "bytes": 179046,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-half",
+     "url": "files/charts/hdr-check/jxr-half.jxr",
+     "bytes": 151457,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/charts/hdr-check/jxr-float.jxr",
+     "bytes": 179046,
+     "settings": "the 32-bit float file"
+    },
+    {
+     "variant": "sdr-clip",
+     "url": "files/charts/hdr-check/sdr-clip.png",
+     "bytes": 42902,
+     "settings": "white 203 nits, clipped"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/charts/hdr-check/sdr-theia.jpg",
+     "bytes": 123593,
+     "settings": "white 203, peak cap 800, quality 95"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/charts/hdr-check/sdr-hdrshot.jpg",
+     "bytes": 87666,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "sdr-avif",
+     "url": "files/charts/hdr-check/sdr-avif.avif",
+     "bytes": 28674,
+     "settings": "quality 95"
+    }
+   ]
+  },
+  {
+   "id": "sdr-white",
+   "kind": "chart",
+   "title": "SDR white finder",
+   "subtitle": "",
+   "description": "Gray patches from 80 to 480 nits above a CSS white bar. The patch that matches the bar is where the browser puts this format's SDR white: absolute formats (PQ, JPEG XR) depend on your display's SDR brightness setting, relative ones (gain maps, HLG) don't.",
+   "width": 1920,
+   "height": 540,
+   "white_bar": true,
+   "thumbnail": null,
+   "bright_share": 0.2525,
+   "files": [
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/charts/sdr-white/avif-pq-hdrshot.avif",
+     "bytes": 46529,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-cicp",
+     "url": "files/charts/sdr-white/avif-pq-cicp.avif",
+     "bytes": 22354,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-icc",
+     "url": "files/charts/sdr-white/avif-pq-icc.avif",
+     "bytes": 31099,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-hlg",
+     "url": "files/charts/sdr-white/avif-hlg.avif",
+     "bytes": 23808,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "png-pq-cicp",
+     "url": "files/charts/sdr-white/png-pq-cicp.png",
+     "bytes": 55701,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-pq-icc",
+     "url": "files/charts/sdr-white/png-pq-icc.png",
+     "bytes": 60181,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-hlg",
+     "url": "files/charts/sdr-white/png-hlg.png",
+     "bytes": 52531,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxl-pq",
+     "url": "files/charts/sdr-white/jxl-pq.jxl",
+     "bytes": 45759,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jpeg-pq-icc",
+     "url": "files/charts/sdr-white/jpeg-pq-icc.jpg",
+     "bytes": 90016,
+     "settings": "quality 95, 4:4:4"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/charts/sdr-white/uhdr-3ch.jpg",
+     "bytes": 152551,
+     "settings": "SDR white 203, peak cap 203 (the base clips at SDR white), base q95, map q90"
+    },
+    {
+     "variant": "uhdr-3ch-xmp",
+     "url": "files/charts/sdr-white/uhdr-3ch-xmp.jpg",
+     "bytes": 152342,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-iso",
+     "url": "files/charts/sdr-white/uhdr-3ch-iso.jpg",
+     "bytes": 150928,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-quarter",
+     "url": "files/charts/sdr-white/uhdr-3ch-quarter.jpg",
+     "bytes": 103899,
+     "settings": "SDR white 203, peak cap 203, base q95, map q90 at 1/4 size"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/charts/sdr-white/uhdr-1ch.jpg",
+     "bytes": 90750,
+     "settings": "SDR white 203, SDR peak 203 (the base clips at SDR white)"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/charts/sdr-white/avif-gm-3ch.avif",
+     "bytes": 40908,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/charts/sdr-white/avif-gm-1ch.avif",
+     "bytes": 31970,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/charts/sdr-white/avif-gm-hdr-base.avif",
+     "bytes": 43318,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "jxr-float",
+     "url": "files/charts/sdr-white/jxr-float.jxr",
+     "bytes": 142492,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-half",
+     "url": "files/charts/sdr-white/jxr-half.jxr",
+     "bytes": 121840,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/charts/sdr-white/jxr-float.jxr",
+     "bytes": 142492,
+     "settings": "the 32-bit float file"
+    },
+    {
+     "variant": "sdr-clip",
+     "url": "files/charts/sdr-white/sdr-clip.png",
+     "bytes": 29658,
+     "settings": "white 203 nits, clipped"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/charts/sdr-white/sdr-theia.jpg",
+     "bytes": 91946,
+     "settings": "white 203, peak cap 800, quality 95"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/charts/sdr-white/sdr-hdrshot.jpg",
+     "bytes": 72485,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "sdr-avif",
+     "url": "files/charts/sdr-white/sdr-avif.avif",
+     "bytes": 18990,
+     "settings": "quality 95"
+    }
+   ]
+  },
+  {
+   "id": "ladder",
+   "kind": "chart",
+   "title": "Peak ladder",
+   "subtitle": "",
+   "description": "Squares from 203 to 8,000 nits, each with its number written 25 % brighter. In HDR the last readable number is about your display's peak, if the display clips; tone mapping keeps them all readable but compressed. In SDR the squares are white, or gray steps where the browser tone-maps. On an OLED, read it in the viewer's Isolate mode at a small share of the screen: the more of its screen is lit, the lower an OLED's peak.",
+   "width": 1920,
+   "height": 1080,
+   "white_bar": false,
+   "thumbnail": null,
+   "bright_share": 0.2806,
+   "files": [
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/charts/ladder/avif-pq-hdrshot.avif",
+     "bytes": 123128,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-cicp",
+     "url": "files/charts/ladder/avif-pq-cicp.avif",
+     "bytes": 62444,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-icc",
+     "url": "files/charts/ladder/avif-pq-icc.avif",
+     "bytes": 71189,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-hlg",
+     "url": "files/charts/ladder/avif-hlg.avif",
+     "bytes": 60577,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "png-pq-cicp",
+     "url": "files/charts/ladder/png-pq-cicp.png",
+     "bytes": 132144,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-pq-icc",
+     "url": "files/charts/ladder/png-pq-icc.png",
+     "bytes": 136624,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-hlg",
+     "url": "files/charts/ladder/png-hlg.png",
+     "bytes": 101778,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxl-pq",
+     "url": "files/charts/ladder/jxl-pq.jxl",
+     "bytes": 171540,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jpeg-pq-icc",
+     "url": "files/charts/ladder/jpeg-pq-icc.jpg",
+     "bytes": 182301,
+     "settings": "quality 95, 4:4:4"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/charts/ladder/uhdr-3ch.jpg",
+     "bytes": 293872,
+     "settings": "SDR white 203, peak cap 203 (the base clips at SDR white), base q95, map q90"
+    },
+    {
+     "variant": "uhdr-3ch-xmp",
+     "url": "files/charts/ladder/uhdr-3ch-xmp.jpg",
+     "bytes": 293663,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-iso",
+     "url": "files/charts/ladder/uhdr-3ch-iso.jpg",
+     "bytes": 292248,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-quarter",
+     "url": "files/charts/ladder/uhdr-3ch-quarter.jpg",
+     "bytes": 204764,
+     "settings": "SDR white 203, peak cap 203, base q95, map q90 at 1/4 size"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/charts/ladder/uhdr-1ch.jpg",
+     "bytes": 193683,
+     "settings": "SDR white 203, SDR peak 203 (the base clips at SDR white)"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/charts/ladder/avif-gm-3ch.avif",
+     "bytes": 114708,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/charts/ladder/avif-gm-1ch.avif",
+     "bytes": 104581,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/charts/ladder/avif-gm-hdr-base.avif",
+     "bytes": 112071,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "jxr-float",
+     "url": "files/charts/ladder/jxr-float.jxr",
+     "bytes": 502962,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-half",
+     "url": "files/charts/ladder/jxr-half.jxr",
+     "bytes": 394713,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/charts/ladder/jxr-float.jxr",
+     "bytes": 502962,
+     "settings": "the 32-bit float file"
+    },
+    {
+     "variant": "sdr-clip",
+     "url": "files/charts/ladder/sdr-clip.png",
+     "bytes": 66937,
+     "settings": "white 203 nits, clipped"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/charts/ladder/sdr-theia.jpg",
+     "bytes": 182855,
+     "settings": "white 203, peak cap 800, quality 95"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/charts/ladder/sdr-hdrshot.jpg",
+     "bytes": 150964,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "sdr-avif",
+     "url": "files/charts/ladder/sdr-avif.avif",
+     "bytes": 43956,
+     "settings": "quality 95"
+    }
+   ]
+  },
+  {
+   "id": "ramps",
+   "kind": "chart",
+   "title": "Ramps",
+   "subtitle": "",
+   "description": "White, primaries and secondaries from black to 10,000 nits in even PQ steps. Shows where each channel clips and how tone mapping bends bright colors.",
+   "width": 1920,
+   "height": 1080,
+   "white_bar": false,
+   "thumbnail": null,
+   "bright_share": 0.1777,
+   "files": [
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/charts/ramps/avif-pq-hdrshot.avif",
+     "bytes": 80647,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-cicp",
+     "url": "files/charts/ramps/avif-pq-cicp.avif",
+     "bytes": 49469,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-icc",
+     "url": "files/charts/ramps/avif-pq-icc.avif",
+     "bytes": 58214,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-hlg",
+     "url": "files/charts/ramps/avif-hlg.avif",
+     "bytes": 56325,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "png-pq-cicp",
+     "url": "files/charts/ramps/png-pq-cicp.png",
+     "bytes": 174011,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-pq-icc",
+     "url": "files/charts/ramps/png-pq-icc.png",
+     "bytes": 178491,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-hlg",
+     "url": "files/charts/ramps/png-hlg.png",
+     "bytes": 162097,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxl-pq",
+     "url": "files/charts/ramps/jxl-pq.jxl",
+     "bytes": 139771,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jpeg-pq-icc",
+     "url": "files/charts/ramps/jpeg-pq-icc.jpg",
+     "bytes": 239059,
+     "settings": "quality 95, 4:4:4"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/charts/ramps/uhdr-3ch.jpg",
+     "bytes": 365578,
+     "settings": "SDR white 203, peak cap 203 (the base clips at SDR white), base q95, map q90"
+    },
+    {
+     "variant": "uhdr-3ch-xmp",
+     "url": "files/charts/ramps/uhdr-3ch-xmp.jpg",
+     "bytes": 365369,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-iso",
+     "url": "files/charts/ramps/uhdr-3ch-iso.jpg",
+     "bytes": 363954,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-quarter",
+     "url": "files/charts/ramps/uhdr-3ch-quarter.jpg",
+     "bytes": 263013,
+     "settings": "SDR white 203, peak cap 203, base q95, map q90 at 1/4 size"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/charts/ramps/uhdr-1ch.jpg",
+     "bytes": 231134,
+     "settings": "SDR white 203, SDR peak 203 (the base clips at SDR white)"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/charts/ramps/avif-gm-3ch.avif",
+     "bytes": 82507,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/charts/ramps/avif-gm-1ch.avif",
+     "bytes": 67686,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/charts/ramps/avif-gm-hdr-base.avif",
+     "bytes": 147971,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "jxr-float",
+     "url": "files/charts/ramps/jxr-float.jxr",
+     "bytes": 788716,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-half",
+     "url": "files/charts/ramps/jxr-half.jxr",
+     "bytes": 645321,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/charts/ramps/jxr-float.jxr",
+     "bytes": 788716,
+     "settings": "the 32-bit float file"
+    },
+    {
+     "variant": "sdr-clip",
+     "url": "files/charts/ramps/sdr-clip.png",
+     "bytes": 53599,
+     "settings": "white 203 nits, clipped"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/charts/ramps/sdr-theia.jpg",
+     "bytes": 244703,
+     "settings": "white 203, peak cap 800, quality 95"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/charts/ramps/sdr-hdrshot.jpg",
+     "bytes": 185710,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "sdr-avif",
+     "url": "files/charts/ramps/sdr-avif.avif",
+     "bytes": 35517,
+     "settings": "quality 95"
+    }
+   ]
+  },
+  {
+   "id": "shadows",
+   "kind": "chart",
+   "title": "Shadows",
+   "subtitle": "",
+   "description": "Near-black squares from 0.005 to 5 nits on true black, each with its number written twice as bright. PQ can hold all of them; 8-bit SDR can't.",
+   "width": 1920,
+   "height": 540,
+   "white_bar": false,
+   "thumbnail": null,
+   "bright_share": 0.0,
+   "files": [
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/charts/shadows/avif-pq-hdrshot.avif",
+     "bytes": 77314,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-cicp",
+     "url": "files/charts/shadows/avif-pq-cicp.avif",
+     "bytes": 34098,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-pq-icc",
+     "url": "files/charts/shadows/avif-pq-icc.avif",
+     "bytes": 42843,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "avif-hlg",
+     "url": "files/charts/shadows/avif-hlg.avif",
+     "bytes": 34592,
+     "settings": "quality 98"
+    },
+    {
+     "variant": "png-pq-cicp",
+     "url": "files/charts/shadows/png-pq-cicp.png",
+     "bytes": 70996,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-pq-icc",
+     "url": "files/charts/shadows/png-pq-icc.png",
+     "bytes": 75476,
+     "settings": "lossless"
+    },
+    {
+     "variant": "png-hlg",
+     "url": "files/charts/shadows/png-hlg.png",
+     "bytes": 69568,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxl-pq",
+     "url": "files/charts/shadows/jxl-pq.jxl",
+     "bytes": 93004,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jpeg-pq-icc",
+     "url": "files/charts/shadows/jpeg-pq-icc.jpg",
+     "bytes": 101397,
+     "settings": "quality 95, 4:4:4"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/charts/shadows/uhdr-3ch.jpg",
+     "bytes": 186278,
+     "settings": "SDR white 203, peak cap 203 (the base clips at SDR white), base q95, map q90"
+    },
+    {
+     "variant": "uhdr-3ch-xmp",
+     "url": "files/charts/shadows/uhdr-3ch-xmp.jpg",
+     "bytes": 186069,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-iso",
+     "url": "files/charts/shadows/uhdr-3ch-iso.jpg",
+     "bytes": 184655,
+     "settings": "as the 3-channel Ultra HDR"
+    },
+    {
+     "variant": "uhdr-3ch-quarter",
+     "url": "files/charts/shadows/uhdr-3ch-quarter.jpg",
+     "bytes": 103154,
+     "settings": "SDR white 203, peak cap 203, base q95, map q90 at 1/4 size"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/charts/shadows/uhdr-1ch.jpg",
+     "bytes": 143001,
+     "settings": "SDR white 203, SDR peak 203 (the base clips at SDR white)"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/charts/shadows/avif-gm-3ch.avif",
+     "bytes": 93354,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/charts/shadows/avif-gm-1ch.avif",
+     "bytes": 90108,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/charts/shadows/avif-gm-hdr-base.avif",
+     "bytes": 117028,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "jxr-float",
+     "url": "files/charts/shadows/jxr-float.jxr",
+     "bytes": 199869,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-half",
+     "url": "files/charts/shadows/jxr-half.jxr",
+     "bytes": 218572,
+     "settings": "lossless"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/charts/shadows/jxr-float.jxr",
+     "bytes": 199869,
+     "settings": "the 32-bit float file"
+    },
+    {
+     "variant": "sdr-clip",
+     "url": "files/charts/shadows/sdr-clip.png",
+     "bytes": 45014,
+     "settings": "white 203 nits, clipped"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/charts/shadows/sdr-theia.jpg",
+     "bytes": 87901,
+     "settings": "white 203, peak cap 800, quality 95"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/charts/shadows/sdr-hdrshot.jpg",
+     "bytes": 69677,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "sdr-avif",
+     "url": "files/charts/shadows/sdr-avif.avif",
+     "bytes": 24737,
+     "settings": "quality 95"
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "id": "ghost-sunset",
+   "kind": "shot",
+   "title": "Ghost of Tsushima Director's Cut",
+   "subtitle": "Sunset through mist over a torii gate",
+   "description": "Peak 877 nits; 23.3 % of the picture is brighter than SDR white.",
+   "width": 3840,
+   "height": 2160,
+   "white_bar": false,
+   "thumbnail": "files/shots/ghost-sunset/thumb.jpg",
+   "bright_share": 0.2327,
+   "files": [
+    {
+     "variant": "jxr-float",
+     "url": "files/shots/ghost-sunset/jxr-float.jxr",
+     "bytes": 33671084,
+     "settings": "the NVIDIA app's original capture"
+    },
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/shots/ghost-sunset/avif-pq-hdrshot.avif",
+     "bytes": 2595947,
+     "settings": "the screenshot archive's copy, quality 98"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/shots/ghost-sunset/uhdr-3ch.jpg",
+     "bytes": 4583099,
+     "settings": "the copy shared on Google Photos, SDR white 203, peak cap 800, base q95, map q90"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/shots/ghost-sunset/uhdr-1ch.jpg",
+     "bytes": 4133277,
+     "settings": "SDR white 203, SDR peak at the 99.9th percentile"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/shots/ghost-sunset/avif-gm-3ch.avif",
+     "bytes": 3719627,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/shots/ghost-sunset/avif-gm-1ch.avif",
+     "bytes": 3488719,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/shots/ghost-sunset/avif-gm-hdr-base.avif",
+     "bytes": 3606470,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/shots/ghost-sunset/sdr-theia.jpg",
+     "bytes": 3216715,
+     "settings": "white 203, peak cap 800, quality 95, as the 3-channel Ultra HDR's base"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/shots/ghost-sunset/sdr-hdrshot.jpg",
+     "bytes": 3233456,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/shots/ghost-sunset/jxr-float.jxr",
+     "bytes": 33671084,
+     "settings": "the NVIDIA app's original capture"
+    }
+   ]
+  },
+  {
+   "id": "ff7-sunset",
+   "kind": "shot",
+   "title": "Final Fantasy VII Remake",
+   "subtitle": "Pink sunset over the ruins, with a lens flare",
+   "description": "Peak 868 nits; 7.4 % of the picture is brighter than SDR white.",
+   "width": 3840,
+   "height": 2160,
+   "white_bar": false,
+   "thumbnail": "files/shots/ff7-sunset/thumb.jpg",
+   "bright_share": 0.0743,
+   "files": [
+    {
+     "variant": "jxr-float",
+     "url": "files/shots/ff7-sunset/jxr-float.jxr",
+     "bytes": 28852963,
+     "settings": "the NVIDIA app's original capture"
+    },
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/shots/ff7-sunset/avif-pq-hdrshot.avif",
+     "bytes": 1206150,
+     "settings": "the screenshot archive's copy, quality 98"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/shots/ff7-sunset/uhdr-3ch.jpg",
+     "bytes": 2468780,
+     "settings": "the copy shared on Google Photos, SDR white 203, peak cap 800, base q95, map q90"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/shots/ff7-sunset/uhdr-1ch.jpg",
+     "bytes": 2044741,
+     "settings": "SDR white 203, SDR peak at the 99.9th percentile"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/shots/ff7-sunset/avif-gm-3ch.avif",
+     "bytes": 1802216,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/shots/ff7-sunset/avif-gm-1ch.avif",
+     "bytes": 1583220,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/shots/ff7-sunset/avif-gm-hdr-base.avif",
+     "bytes": 2277377,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/shots/ff7-sunset/sdr-theia.jpg",
+     "bytes": 1546586,
+     "settings": "white 203, peak cap 800, quality 95, as the 3-channel Ultra HDR's base"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/shots/ff7-sunset/sdr-hdrshot.jpg",
+     "bytes": 1627279,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/shots/ff7-sunset/jxr-float.jxr",
+     "bytes": 28852963,
+     "settings": "the NVIDIA app's original capture"
+    }
+   ]
+  },
+  {
+   "id": "cyberpunk-neon",
+   "kind": "shot",
+   "title": "Cyberpunk 2077",
+   "subtitle": "Neon signs and their reflections on a wet street at night",
+   "description": "Peak 990 nits; 7.4 % of the picture is brighter than SDR white.",
+   "width": 3840,
+   "height": 2160,
+   "white_bar": false,
+   "thumbnail": "files/shots/cyberpunk-neon/thumb.jpg",
+   "bright_share": 0.0741,
+   "files": [
+    {
+     "variant": "jxr-float",
+     "url": "files/shots/cyberpunk-neon/jxr-float.jxr",
+     "bytes": 30021574,
+     "settings": "the NVIDIA app's original capture"
+    },
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/shots/cyberpunk-neon/avif-pq-hdrshot.avif",
+     "bytes": 2086183,
+     "settings": "the screenshot archive's copy, quality 98"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/shots/cyberpunk-neon/uhdr-3ch.jpg",
+     "bytes": 3586064,
+     "settings": "the copy shared on Google Photos, SDR white 203, peak cap 800, base q95, map q90"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/shots/cyberpunk-neon/uhdr-1ch.jpg",
+     "bytes": 3170219,
+     "settings": "SDR white 203, SDR peak at the 99.9th percentile"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/shots/cyberpunk-neon/avif-gm-3ch.avif",
+     "bytes": 2687613,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/shots/cyberpunk-neon/avif-gm-1ch.avif",
+     "bytes": 2491016,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/shots/cyberpunk-neon/avif-gm-hdr-base.avif",
+     "bytes": 3387525,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/shots/cyberpunk-neon/sdr-theia.jpg",
+     "bytes": 2291454,
+     "settings": "white 203, peak cap 800, quality 95, as the 3-channel Ultra HDR's base"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/shots/cyberpunk-neon/sdr-hdrshot.jpg",
+     "bytes": 2509836,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/shots/cyberpunk-neon/jxr-float.jxr",
+     "bytes": 30021574,
+     "settings": "the NVIDIA app's original capture"
+    }
+   ]
+  },
+  {
+   "id": "ghost-autumn-sun",
+   "kind": "shot",
+   "title": "Ghost of Tsushima Director's Cut",
+   "subtitle": "The sun through autumn trees",
+   "description": "Peak 1,036 nits; 12.3 % of the picture is brighter than SDR white.",
+   "width": 3840,
+   "height": 2160,
+   "white_bar": false,
+   "thumbnail": "files/shots/ghost-autumn-sun/thumb.jpg",
+   "bright_share": 0.1235,
+   "files": [
+    {
+     "variant": "jxr-float",
+     "url": "files/shots/ghost-autumn-sun/jxr-float.jxr",
+     "bytes": 40293609,
+     "settings": "the NVIDIA app's original capture"
+    },
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/shots/ghost-autumn-sun/avif-pq-hdrshot.avif",
+     "bytes": 6789020,
+     "settings": "the screenshot archive's copy, quality 98"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/shots/ghost-autumn-sun/uhdr-3ch.jpg",
+     "bytes": 9812619,
+     "settings": "the copy shared on Google Photos, SDR white 203, peak cap 800, base q95, map q90"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/shots/ghost-autumn-sun/uhdr-1ch.jpg",
+     "bytes": 8368967,
+     "settings": "SDR white 203, SDR peak at the 99.9th percentile"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/shots/ghost-autumn-sun/avif-gm-3ch.avif",
+     "bytes": 8232355,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/shots/ghost-autumn-sun/avif-gm-1ch.avif",
+     "bytes": 7378838,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/shots/ghost-autumn-sun/avif-gm-hdr-base.avif",
+     "bytes": 9195706,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/shots/ghost-autumn-sun/sdr-theia.jpg",
+     "bytes": 6452977,
+     "settings": "white 203, peak cap 800, quality 95, as the 3-channel Ultra HDR's base"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/shots/ghost-autumn-sun/sdr-hdrshot.jpg",
+     "bytes": 6944152,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/shots/ghost-autumn-sun/jxr-float.jxr",
+     "bytes": 40293609,
+     "settings": "the NVIDIA app's original capture"
+    }
+   ]
+  },
+  {
+   "id": "uncharted-sun",
+   "kind": "shot",
+   "title": "Uncharted: Legacy of Thieves Collection",
+   "subtitle": "The sun low over a jungle valley",
+   "description": "Peak 7,252 nits; 5.7 % of the picture is brighter than SDR white.",
+   "width": 3840,
+   "height": 2160,
+   "white_bar": false,
+   "thumbnail": "files/shots/uncharted-sun/thumb.jpg",
+   "bright_share": 0.0566,
+   "files": [
+    {
+     "variant": "jxr-float",
+     "url": "files/shots/uncharted-sun/jxr-float.jxr",
+     "bytes": 35264652,
+     "settings": "the NVIDIA app's original capture"
+    },
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/shots/uncharted-sun/avif-pq-hdrshot.avif",
+     "bytes": 4348481,
+     "settings": "the screenshot archive's copy, quality 98"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/shots/uncharted-sun/uhdr-3ch.jpg",
+     "bytes": 3561785,
+     "settings": "the copy shared on Google Photos, SDR white 203, peak cap 800, base q95, map q90"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/shots/uncharted-sun/uhdr-1ch.jpg",
+     "bytes": 3493334,
+     "settings": "SDR white 203, SDR peak at the 99.9th percentile"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/shots/uncharted-sun/avif-gm-3ch.avif",
+     "bytes": 2837068,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/shots/uncharted-sun/avif-gm-1ch.avif",
+     "bytes": 2956553,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/shots/uncharted-sun/avif-gm-hdr-base.avif",
+     "bytes": 3238193,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/shots/uncharted-sun/sdr-theia.jpg",
+     "bytes": 2807937,
+     "settings": "white 203, peak cap 800, quality 95, as the 3-channel Ultra HDR's base"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/shots/uncharted-sun/sdr-hdrshot.jpg",
+     "bytes": 3300127,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/shots/uncharted-sun/jxr-float.jxr",
+     "bytes": 35264652,
+     "settings": "the NVIDIA app's original capture"
+    }
+   ]
+  },
+  {
+   "id": "cyberpunk-window",
+   "kind": "shot",
+   "title": "Cyberpunk 2077",
+   "subtitle": "A dark interior opening onto a bright courtyard",
+   "description": "Peak 990 nits; 8.9 % of the picture is brighter than SDR white.",
+   "width": 3840,
+   "height": 2160,
+   "white_bar": false,
+   "thumbnail": "files/shots/cyberpunk-window/thumb.jpg",
+   "bright_share": 0.0894,
+   "files": [
+    {
+     "variant": "jxr-float",
+     "url": "files/shots/cyberpunk-window/jxr-float.jxr",
+     "bytes": 27859813,
+     "settings": "the NVIDIA app's original capture"
+    },
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/shots/cyberpunk-window/avif-pq-hdrshot.avif",
+     "bytes": 2572992,
+     "settings": "the screenshot archive's copy, quality 98"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/shots/cyberpunk-window/uhdr-3ch.jpg",
+     "bytes": 4090814,
+     "settings": "the copy shared on Google Photos, SDR white 203, peak cap 800, base q95, map q90"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/shots/cyberpunk-window/uhdr-1ch.jpg",
+     "bytes": 3649529,
+     "settings": "SDR white 203, SDR peak at the 99.9th percentile"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/shots/cyberpunk-window/avif-gm-3ch.avif",
+     "bytes": 3177043,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/shots/cyberpunk-window/avif-gm-1ch.avif",
+     "bytes": 2974712,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/shots/cyberpunk-window/avif-gm-hdr-base.avif",
+     "bytes": 3928027,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/shots/cyberpunk-window/sdr-theia.jpg",
+     "bytes": 2621447,
+     "settings": "white 203, peak cap 800, quality 95, as the 3-channel Ultra HDR's base"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/shots/cyberpunk-window/sdr-hdrshot.jpg",
+     "bytes": 2907597,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/shots/cyberpunk-window/jxr-float.jxr",
+     "bytes": 27859813,
+     "settings": "the NVIDIA app's original capture"
+    }
+   ]
+  },
+  {
+   "id": "horizon-sky",
+   "kind": "shot",
+   "title": "Horizon Forbidden West",
+   "subtitle": "Midday sky and clouds over a meadow",
+   "description": "Peak 990 nits; 1.9 % of the picture is brighter than SDR white.",
+   "width": 3840,
+   "height": 2160,
+   "white_bar": false,
+   "thumbnail": "files/shots/horizon-sky/thumb.jpg",
+   "bright_share": 0.0185,
+   "files": [
+    {
+     "variant": "jxr-float",
+     "url": "files/shots/horizon-sky/jxr-float.jxr",
+     "bytes": 36457853,
+     "settings": "the NVIDIA app's original capture"
+    },
+    {
+     "variant": "avif-pq-hdrshot",
+     "url": "files/shots/horizon-sky/avif-pq-hdrshot.avif",
+     "bytes": 4965728,
+     "settings": "the screenshot archive's copy, quality 98"
+    },
+    {
+     "variant": "uhdr-3ch",
+     "url": "files/shots/horizon-sky/uhdr-3ch.jpg",
+     "bytes": 5736097,
+     "settings": "the copy shared on Google Photos, SDR white 203, peak cap 800, base q95, map q90"
+    },
+    {
+     "variant": "uhdr-1ch",
+     "url": "files/shots/horizon-sky/uhdr-1ch.jpg",
+     "bytes": 5472429,
+     "settings": "SDR white 203, SDR peak at the 99.9th percentile"
+    },
+    {
+     "variant": "avif-gm-3ch",
+     "url": "files/shots/horizon-sky/avif-gm-3ch.avif",
+     "bytes": 4842239,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-1ch",
+     "url": "files/shots/horizon-sky/avif-gm-1ch.avif",
+     "bytes": 4762140,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "avif-gm-hdr-base",
+     "url": "files/shots/horizon-sky/avif-gm-hdr-base.avif",
+     "bytes": 5494926,
+     "settings": "base quality 95, gain map quality 90"
+    },
+    {
+     "variant": "sdr-theia",
+     "url": "files/shots/horizon-sky/sdr-theia.jpg",
+     "bytes": 5050769,
+     "settings": "white 203, peak cap 800, quality 95, as the 3-channel Ultra HDR's base"
+    },
+    {
+     "variant": "sdr-hdrshot",
+     "url": "files/shots/horizon-sky/sdr-hdrshot.jpg",
+     "bytes": 4939220,
+     "settings": "white 203, quality 95"
+    },
+    {
+     "variant": "jxr-native",
+     "url": "files/shots/horizon-sky/jxr-float.jxr",
+     "bytes": 36457853,
+     "settings": "the NVIDIA app's original capture"
+    }
+   ]
+  }
+ ]
+}

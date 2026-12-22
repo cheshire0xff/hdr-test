@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HDR test · cheshire0xff</title>
+    <meta
+      name="description"
+      content="Test charts and game screenshots in every way the web can carry an HDR image: which of them does your browser show in HDR?"
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="fonts/bricolage-grotesque-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="fonts/literata-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="https://cheshire0xff.github.io/">
+        <svg
+          class="grin"
+          width="44"
+          height="22"
+          viewBox="0 0 320 160"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path class="grin-mouth" d="M20 40Q160 232 300 40Q160 128 20 40Z" />
+          <path
+            class="grin-teeth"
+            d="M100 68v58M140 76v66M180 76v66M220 68v58"
+            stroke-width="12"
+          />
+        </svg>
+        cheshire0xff
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#setup">Your setup</a>
+        <a href="#charts">Charts</a>
+        <a href="#shots">Screenshots</a>
+        <a href="#formats">Formats</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <main id="content">
+      <section class="intro">
+        <h1>HDR test</h1>
+        <p class="standfirst">
+          Which HDR images does your browser show in HDR, and how? The same test
+          charts and game screenshots in every way the web can carry HDR: PQ and
+          HLG in AVIF, PNG, JPEG XL and JPEG, Ultra HDR and AVIF gain maps, and
+          the JPEG XR files that Windows and the NVIDIA app save.
+        </p>
+        <ol class="steps">
+          <li>
+            Turn on HDR for your display. On Windows that is Settings › System ›
+            Display › Use HDR.
+          </li>
+          <li>
+            Look at the charts. In HDR, the band in the first chart is plain
+            white and the word in it is brighter still. In SDR the word
+            disappears into the white, or the band turns gray around it where
+            the browser tone-maps HDR down to SDR.
+          </li>
+          <li>
+            Click any image to compare two of its files side by side, up to one
+            image pixel per screen pixel and beyond. The file you compare
+            against stays as you open other files and images.
+          </li>
+          <li>
+            On an OLED, judge peak brightness in the viewer's Isolate mode: one
+            file alone on black, full screen, at a share of the screen you
+            choose. An OLED dims as more of its screen lights up, so the rest of
+            the page, or the whole chart at full size, holds its peak down.
+          </li>
+        </ol>
+        <p id="status" class="status" hidden></p>
+        <noscript>
+          <p class="status">
+            This page needs JavaScript: it decodes JPEG XR itself and builds the
+            comparisons as you go.
+          </p>
+        </noscript>
+      </section>
+
+      <section id="setup" class="section">
+        <h2>Your browser and display</h2>
+        <p class="lede">
+          What this browser says about itself and your screen. A page can't see
+          how bright the screen is or how much headroom it has above SDR white:
+          the charts show that.
+        </p>
+        <dl id="capabilities" class="facts"></dl>
+        <div class="settings">
+          <div class="setting">
+            <label class="setting-control">
+              <span class="setting-name">SDR white for JPEG XR</span>
+              <input
+                id="sdr-white"
+                class="number"
+                type="number"
+                inputmode="numeric"
+              />
+              nits
+            </label>
+            <p class="setting-help">
+              JPEG XR stores absolute light: 1.0 is 80 nits. The page draws it
+              on a canvas whose 1.0 is your display's SDR white, so it has to
+              know how bright that white is. On Windows it is 80 nits plus 4 for
+              each step of the SDR content brightness slider, in Settings ›
+              System › Display › HDR. The default, 203 nits, is the reference
+              white of ITU-R BT.2408, and every other file on this page puts SDR
+              white there.
+            </p>
+          </div>
+          <div class="setting" id="range-limit-setting">
+            <label class="setting-control">
+              <span class="setting-name">HDR headroom for this page</span>
+              <select id="range-limit">
+                <option value="no-limit">No limit</option>
+                <option value="constrained">Constrained</option>
+                <option value="standard">Standard: SDR only</option>
+              </select>
+            </label>
+            <p class="setting-help">
+              Sets the CSS <code>dynamic-range-limit</code> property on the
+              whole page. "Standard" asks the browser to show every image in
+              SDR; "Constrained" allows a little HDR.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="charts" class="section">
+        <h2>Test charts</h2>
+        <p class="lede">
+          Each row is one way of storing the same charts, each column one chart.
+          All files of a chart hold the same light, made from one master in
+          absolute nits, so any difference between the rows is the format, the
+          encoder or the browser. Turn columns off to make the rest bigger.
+        </p>
+        <p class="lede">
+          Click an image to compare it with another file of the same chart: at
+          first the clipped SDR file, then whichever you compared against last,
+          so you can go down a column against one reference.
+        </p>
+        <ul id="chart-list" class="chart-list"></ul>
+        <div id="matrix" class="matrix"></div>
+      </section>
+
+      <section id="shots" class="section">
+        <h2>Game screenshots</h2>
+        <p class="lede">
+          HDR captures from games, as the NVIDIA app saved them (JPEG XR) and
+          converted to the formats people share. Click a screenshot to compare
+          two of its files: HDR against SDR at first, then the pair you compared
+          last. The links under it open other pairs.
+        </p>
+        <ul id="shot-list" class="shots"></ul>
+      </section>
+
+      <section id="formats" class="section">
+        <h2>Formats</h2>
+        <p class="lede">
+          What every row holds, how it says so, and what made it.
+        </p>
+        <div class="table-wrap">
+          <table id="format-table" class="formats"></table>
+        </div>
+      </section>
+
+      <section id="about" class="section">
+        <h2>About</h2>
+        <div class="prose">
+          <p>
+            The charts are drawn in absolute linear light, BT.709 primaries in
+            nits, and every file of a chart is made from that one master. The
+            page's own build writes the PNG files and the PQ JPEG.
+            <a href="https://github.com/snaketech-tu/hdrshot">hdrshot</a> makes
+            the JPEG XL, the first AVIF, the 1-channel Ultra HDR and its SDR
+            look; <a href="https://github.com/cheshire0xff/theia">Theia</a> the
+            3-channel Ultra HDR and its SDR look;
+            <a href="https://github.com/AOMediaCodec/libavif">libavif</a> the
+            other AVIF files. The AVIF gain maps are converted from the Ultra
+            HDR files, so that both hold the same gain map.
+          </p>
+          <p>
+            JPEG XR is decoded in your browser by the
+            <a href="https://crates.io/crates/jxr">jxr</a> crate, compiled to
+            WebAssembly, and drawn on a WebGPU canvas in extended range. The
+            source, the build and the chart code are at
+            <a href="https://github.com/cheshire0xff/hdr-test"
+              >github.com/cheshire0xff/hdr-test</a
+            >.
+          </p>
+        </div>
+        <h3>Made with</h3>
+        <dl id="tools" class="facts facts-compact"></dl>
+        <p class="fine">
+          The screenshots were captured in game by cheshire0xff; the games and
+          their art belong to their publishers. The charts, the code and the
+          text are dedicated to the public domain under CC0 1.0.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Built <span id="built"></span></span>
+      <a href="https://cheshire0xff.github.io/">cheshire0xff.github.io</a>
+    </footer>
+
+    <dialog id="viewer" class="viewer" aria-label="Compare two files"></dialog>
+  </body>
+</html>
