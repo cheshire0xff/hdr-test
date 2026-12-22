@@ -17,7 +17,9 @@ differ:
 
 The charts hide words and numbers in SDR white that only HDR shows. A split
 viewer compares any two files of a chart or screenshot, up to one image pixel
-per screen pixel.
+per screen pixel. Its Isolate mode shows one file alone on black, full screen,
+at a share of the screen you choose, so that an OLED's brightness limiter
+answers to that file alone.
 
 ## What is where
 

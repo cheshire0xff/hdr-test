@@ -40,6 +40,16 @@ BT709_TO_BT2020: Float32Array = np.array(
     dtype=np.float32,
 )
 BT2020_LUMA: Float32Array = np.array([0.2627, 0.6780, 0.0593], dtype=np.float32)
+BT709_LUMA: Float32Array = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+
+
+def share_above_white(nits: Float32Array) -> float:
+    """The share of a BT.709 image's pixels, 0 to 1, brighter than SDR white.
+
+    SDR white itself doesn't count; the margin keeps rounding from counting it.
+    """
+    luminance = nits @ BT709_LUMA
+    return float(np.mean(luminance > REFERENCE_WHITE_NITS * 1.001))
 
 
 def pq_oetf(nits: Float32Array) -> Float32Array:

@@ -23,6 +23,7 @@ from hdrtest.color import (
     bt709_to_bt2020,
     bt2020_nits_to_hlg,
     pq_oetf,
+    share_above_white,
     srgb_oetf,
     to_unorm8,
     to_unorm16,
@@ -220,6 +221,7 @@ def build_chart(chart: Chart, programs: Programs, force: bool, log: Log) -> Subj
         height=chart.height,
         white_bar=chart.white_bar,
         thumbnail=None,
+        bright_share=round(share_above_white(nits), 4),
         files=[_entry(v, out, url, CHART_SETTINGS[v]) for v in CHART_VARIANTS],
     )
 
@@ -238,18 +240,21 @@ _LUMINANCE = re.compile(r"max ([\d.]+) nits")
 _ABOVE = re.compile(r"above 203 nits: ([\d.]+)%")
 
 
-def _describe(jxr: Path, programs: Programs, cache: Path) -> str:
-    """The shot's peak and how much of it is brighter than SDR white."""
+def _inspect(jxr: Path, programs: Programs, cache: Path) -> tuple[str, float | None]:
+    """A sentence on the shot's peak and how much of it is brighter than SDR
+    white, and that share, 0 to 1."""
     if not cache.is_file():
         cache.write_text(run([programs.tools.theia_cli, "inspect", jxr]), encoding="utf-8")
     text = cache.read_text(encoding="utf-8")
     peak, above = _LUMINANCE.search(text), _ABOVE.search(text)
     if peak is None or above is None:
-        return ""
-    return (
-        f"Peak {float(peak.group(1)):,.0f} nits; {float(above.group(1)):.1f} % of the picture "
+        return "", None
+    percent = float(above.group(1))
+    sentence = (
+        f"Peak {float(peak.group(1)):,.0f} nits; {percent:.1f} % of the picture "
         "is brighter than SDR white."
     )
+    return sentence, round(percent / 100, 4)
 
 
 def build_shot(
@@ -302,16 +307,18 @@ def build_shot(
             sdr.convert("RGB").resize(size, Image.Resampling.LANCZOS).save(thumbnail, quality=82)
     log(f"shot {shot.id}: " + (f"made {', '.join(made)}" if made else "up to date"))
     url = f"files/shots/{shot.id}"
+    description, bright_share = _inspect(jxr, programs, work / "inspect.txt")
     return Subject(
         id=shot.id,
         kind=SubjectKind.SHOT,
         title=shot.game,
         subtitle=shot.caption,
-        description=_describe(jxr, programs, work / "inspect.txt"),
+        description=description,
         width=width,
         height=height,
         white_bar=False,
         thumbnail=f"{url}/thumb.jpg",
+        bright_share=bright_share,
         files=[_entry(v, out, url, SHOT_SETTINGS[v]) for v in SHOT_VARIANTS],
     )
 

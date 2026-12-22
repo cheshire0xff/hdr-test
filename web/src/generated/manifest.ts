@@ -26,6 +26,7 @@ export type Width = number;
 export type Height = number;
 export type WhiteBar = boolean;
 export type Thumbnail = string | null;
+export type BrightShare = number | null;
 export type Variant = string;
 export type Url = string;
 export type Bytes = number;
@@ -65,6 +66,7 @@ export interface Subject {
   height: Height;
   white_bar: WhiteBar;
   thumbnail: Thumbnail;
+  bright_share: BrightShare;
   files: Files;
 }
 export interface FileEntry {

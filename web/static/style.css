@@ -984,6 +984,60 @@ kbd {
   display: none;
 }
 
+/* Isolate: only the file shown, on black */
+.viewer.isolated,
+.viewer.isolated .stage {
+  background: #000;
+}
+.viewer.isolated .viewer-bar,
+.viewer.isolated .viewer-info,
+.viewer.isolated .tag,
+.viewer.isolated .divider {
+  display: none;
+}
+.viewer.isolated .stage {
+  cursor: default;
+}
+.isolate-hud {
+  display: none;
+}
+/* Dim gray, so that the help lights the screen up as little as it can; it
+   fades out after a moment anyway. */
+.viewer.isolated .isolate-hud {
+  display: block;
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  left: 24px;
+  color: #707070;
+  font-size: 13px;
+  line-height: 1.6;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.isolate-hud p {
+  margin: 0;
+}
+.isolate-file {
+  color: #8c8c8c;
+}
+.isolate-keys {
+  color: #555;
+}
+.isolate-warn {
+  color: #9a7a4a;
+}
+.viewer.isolated.idle .isolate-hud {
+  opacity: 0;
+}
+.viewer.isolated.idle,
+.viewer.isolated.idle * {
+  cursor: none;
+}
+.viewer.isolated.hud-hidden .isolate-hud {
+  display: none;
+}
+
 /* Narrow screens: labels above their row of cells */
 @media (max-width: 900px) {
   .matrix {

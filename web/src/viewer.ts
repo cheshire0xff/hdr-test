@@ -3,6 +3,10 @@
  * divider you can drag, or shown one at a time. Zoom goes to 1:1, one image
  * pixel per screen pixel, and beyond. Another image of the same kind keeps
  * the pair; see pairs.ts.
+ *
+ * Isolate shows one of the two files alone on black, full screen, sized as a
+ * share of the screen. An OLED dims as more of its screen lights up, so a
+ * peak-brightness test needs nothing else lit and a known share.
  */
 
 import type { Catalog } from "./catalog";
@@ -10,7 +14,7 @@ import { formatBytes, h, messageOf } from "./dom";
 import type { FileEntry, Subject, VariantInfo } from "./generated/manifest";
 import { load, release, type Shown } from "./media";
 import { ANY_PAIR, Pairs } from "./pairs";
-import { bindSdrWhiteInput } from "./settings";
+import { bindSdrWhiteInput, sdrWhite } from "./settings";
 import { type Mode, type ViewState, stateHash } from "./state";
 
 type Side = "a" | "b";
@@ -35,9 +39,44 @@ const KEYS: readonly (readonly [string, string])[] = [
   ["Wheel, drag", "zoom at the pointer; pan"],
   ["F", "full screen"],
   ["H", "hide the controls"],
+  ["I", "isolate: only the file shown, on black, sized by share of the screen"],
   ["Esc", "close"],
 ];
 const MAX_ZOOM = 16;
+
+/** Isolate's sizes, as shares of the screen's area: the windows of display tests. */
+const SHARES: readonly number[] = [0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1];
+const SHARE_MIN = 0.005;
+const SHARE_DEFAULT = 0.1;
+const SHARE_KEY = "hdr-test:isolate-share";
+/** Isolate's help fades, and the pointer hides, after this long without input. */
+const IDLE_MS = 2500;
+const ISOLATE_KEYS =
+  "Wheel or + −: size · 0: largest · Z: 1:1 · 1, 2: A or B · H: hide this · Esc or I: back";
+
+function storedShare(): number {
+  try {
+    const value = Number(localStorage.getItem(SHARE_KEY));
+    if (value >= SHARE_MIN && value <= 1) return value;
+  } catch {
+    // Storage is blocked: use the default.
+  }
+  return SHARE_DEFAULT;
+}
+
+function storeShare(share: number): void {
+  try {
+    localStorage.setItem(SHARE_KEY, String(share));
+  } catch {
+    // Storage is blocked: keep it for this visit only.
+  }
+}
+
+/** A share, 0 to 1, as a percentage with the digits it needs. */
+function percent(share: number): string {
+  const value = share * 100;
+  return `${value.toFixed(value >= 10 ? 0 : value >= 1 ? 1 : 2)} %`;
+}
 
 interface Drag {
   readonly kind: "divider" | "pan";
@@ -54,6 +93,8 @@ class Layer {
   readonly tag: HTMLElement;
   readonly message: HTMLElement;
   shown: Shown | null = null;
+  /** Runs when the tag changes, so that Isolate's help can follow it. */
+  onTag: (() => void) | null = null;
   #url = "";
   #token = 0;
 
@@ -75,6 +116,7 @@ class Layer {
     ];
     if (status) parts.push(h("span", { class: "tag-status" }, ` · ${status}`));
     this.tag.replaceChildren(...parts);
+    this.onTag?.();
   }
 
   /** Shows the file, unless it is already shown; `ready` runs once it is. */
@@ -155,6 +197,12 @@ export class Viewer {
   readonly #zoomReadout = h("span", { class: "zoom-readout" });
   readonly #sdrSetting: HTMLElement;
   readonly #info = h("div", { class: "viewer-info" });
+  readonly #hud = h("div", { class: "isolate-hud" });
+  /** Isolate's state: the mode to go back to, and whether it went full screen. */
+  #isolated: { readonly mode: Mode; readonly fullscreen: boolean } | null =
+    null;
+  #share = storedShare();
+  #idleTimer = 0;
   #state: ViewState | null = null;
   #subject: Subject | null = null;
   #fit = true;
@@ -181,7 +229,13 @@ export class Viewer {
       this.#divider,
       this.#layers.a.tag,
       this.#layers.b.tag,
+      this.#hud,
     );
+    for (const side of SIDES) {
+      this.#layers[side].onTag = () => {
+        if (this.#isolated !== null) this.#layout();
+      };
+    }
     const sdrInput = h("input", { type: "number", class: "number" });
     bindSdrWhiteInput(sdrInput);
     this.#sdrSetting = h(
@@ -249,6 +303,13 @@ export class Viewer {
       this.#sdrSetting,
       h("span", { class: "bar-end" }),
       keys,
+      button(
+        "Isolate",
+        "Only the file shown, on black, at a share of the screen you choose, with nothing else lit (I)",
+        () => {
+          this.#isolate();
+        },
+      ),
       button("Full screen", "Full screen (F)", () => {
         this.#toggleFullscreen();
       }),
@@ -324,6 +385,21 @@ export class Viewer {
     this.#dialog.addEventListener("close", () => {
       this.#closed();
     });
+    // Esc leaves Isolate before it closes the viewer; in full screen the
+    // browser takes Esc to leave full screen, which leaves Isolate too.
+    this.#dialog.addEventListener("cancel", (event) => {
+      if (this.#isolated === null) return;
+      event.preventDefault();
+      this.#unisolate();
+    });
+    document.addEventListener("fullscreenchange", () => {
+      if (this.#isolated === null) return;
+      if (document.fullscreenElement === null) this.#unisolate();
+      else this.#layout();
+    });
+    this.#dialog.addEventListener("pointermove", () => {
+      if (this.#isolated !== null) this.#wake();
+    });
     this.#dialog.addEventListener("keydown", (event) => {
       this.#onKey(event);
     });
@@ -346,6 +422,7 @@ export class Viewer {
       this.#drag = null;
     });
     this.#stage.addEventListener("dblclick", (event) => {
+      if (this.#isolated !== null) return;
       if (this.#fit)
         this.#zoomAt(1 / devicePixelRatio, ...this.#stagePoint(event));
       else this.#zoomPreset("fit");
@@ -356,6 +433,13 @@ export class Viewer {
         event.preventDefault();
         const step =
           event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 0.002 : 0.1;
+        if (this.#isolated !== null) {
+          this.#wake();
+          // From the share asked for, not the one shown: that one is rounded
+          // to whole screen pixels, which would round small steps away.
+          this.#setShare(this.#share * Math.exp(-event.deltaY * step));
+          return;
+        }
         this.#zoomAt(
           this.#scale * Math.exp(-event.deltaY * step),
           ...this.#stagePoint(event),
@@ -394,6 +478,9 @@ export class Viewer {
   }
 
   #closed(): void {
+    this.#isolated = null;
+    clearTimeout(this.#idleTimer);
+    this.#dialog.classList.remove("isolated", "idle", "hud-hidden");
     for (const side of SIDES) this.#layers[side].clear();
     this.#state = null;
     this.#subject = null;
@@ -456,6 +543,7 @@ export class Viewer {
   }
 
   #setMode(mode: Mode): void {
+    if (this.#isolated !== null && mode === "split") return;
     if (this.#state !== null) this.#apply({ ...this.#state, mode });
   }
 
@@ -486,8 +574,16 @@ export class Viewer {
     ) {
       return;
     }
+    const key = event.key.toLowerCase();
+    if (this.#isolated !== null) {
+      this.#wake();
+      if (this.#onIsolatedKey(key)) {
+        event.preventDefault();
+        return;
+      }
+    }
     const nudge = event.shiftKey ? 0.1 : 0.02;
-    switch (event.key.toLowerCase()) {
+    switch (key) {
       case "1":
         this.#setMode("a");
         break;
@@ -518,10 +614,207 @@ export class Viewer {
       case "h":
         this.#dialog.classList.toggle("bare");
         break;
+      case "i":
+        this.#isolate();
+        break;
       default:
         return;
     }
     event.preventDefault();
+  }
+
+  /** Isolate's own keys; false for those that work as in the viewer. */
+  #onIsolatedKey(key: string): boolean {
+    switch (key) {
+      case "+":
+      case "=":
+        this.#stepShare(1);
+        return true;
+      case "-":
+      case "_":
+        this.#stepShare(-1);
+        return true;
+      case "0":
+        this.#setShare(1);
+        return true;
+      case "z":
+        this.#setShare(this.#oneToOneShare());
+        return true;
+      case "i":
+        this.#unisolate();
+        return true;
+      // Hides Isolate's help alone, not the viewer's controls.
+      case "h":
+        this.#dialog.classList.toggle("hud-hidden");
+        return true;
+      // No split and no divider in Isolate.
+      case "3":
+      case "arrowleft":
+      case "arrowright":
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  /** Shows the file on the side shown, alone on black and full screen. */
+  #isolate(): void {
+    const state = this.#state;
+    if (state === null || this.#isolated !== null) return;
+    const fullscreen = document.fullscreenElement === null;
+    this.#isolated = { mode: state.mode, fullscreen };
+    this.#dialog.classList.add("isolated");
+    if (fullscreen) this.#dialog.requestFullscreen().catch(() => undefined);
+    this.#stage.focus({ preventScroll: true });
+    this.#wake();
+    this.#apply({ ...state, mode: state.mode === "split" ? "a" : state.mode });
+  }
+
+  #unisolate(): void {
+    const isolated = this.#isolated;
+    if (isolated === null) return;
+    this.#isolated = null;
+    clearTimeout(this.#idleTimer);
+    this.#dialog.classList.remove("isolated", "idle", "hud-hidden");
+    if (isolated.fullscreen && document.fullscreenElement !== null) {
+      document.exitFullscreen().catch(() => undefined);
+    }
+    const state = this.#state;
+    if (state === null) return;
+    this.#apply({
+      ...state,
+      mode: isolated.mode === "split" ? "split" : state.mode,
+    });
+  }
+
+  /** Shows Isolate's help and the pointer again, until the next pause. */
+  #wake(): void {
+    this.#dialog.classList.remove("idle");
+    clearTimeout(this.#idleTimer);
+    this.#idleTimer = setTimeout(() => {
+      if (this.#isolated !== null) this.#dialog.classList.add("idle");
+    }, IDLE_MS);
+  }
+
+  /**
+   * Isolate's placement: the image centered and as big as the share asks,
+   * up to the whole image, as [scale, x, y] in CSS pixels.
+   */
+  #isolatedPlace(
+    subject: Subject,
+    width: number,
+    height: number,
+  ): [number, number, number] {
+    const ratio = devicePixelRatio;
+    const wanted = Math.sqrt(
+      (this.#share * width * height) / (subject.width * subject.height),
+    );
+    const fitted = Math.min(wanted, this.#fitScale(subject));
+    // Whole screen pixels wide, so that the share shown is the share told.
+    const pixels = Math.max(1, Math.round(subject.width * fitted * ratio));
+    const scale = pixels / ratio / subject.width;
+    const x = Math.round(((width - subject.width * scale) / 2) * ratio) / ratio;
+    const y =
+      Math.round(((height - subject.height * scale) / 2) * ratio) / ratio;
+    return [scale, x, y];
+  }
+
+  /** The share of the stage the image covers in Isolate. */
+  #shownShare(): number {
+    const subject = this.#subject;
+    const width = this.#stage.clientWidth;
+    const height = this.#stage.clientHeight;
+    if (subject === null || width === 0 || height === 0) return this.#share;
+    const [scale] = this.#isolatedPlace(subject, width, height);
+    return (subject.width * scale * subject.height * scale) / (width * height);
+  }
+
+  /** The share at which one image pixel lands on one screen pixel. */
+  #oneToOneShare(): number {
+    const subject = this.#subject;
+    const area = this.#stage.clientWidth * this.#stage.clientHeight;
+    if (subject === null || area === 0) return this.#share;
+    const ratio = devicePixelRatio;
+    return (subject.width * subject.height) / (ratio * ratio * area);
+  }
+
+  #setShare(share: number): void {
+    const subject = this.#subject;
+    const area = this.#stage.clientWidth * this.#stage.clientHeight;
+    let largest = 1;
+    if (subject !== null && area > 0) {
+      const fit = this.#fitScale(subject);
+      largest = (subject.width * fit * subject.height * fit) / area;
+    }
+    this.#share = Math.min(largest, 1, Math.max(SHARE_MIN, share));
+    storeShare(this.#share);
+    this.#layout();
+  }
+
+  #stepShare(direction: 1 | -1): void {
+    const shown = this.#shownShare();
+    this.#setShare(
+      direction > 0
+        ? (SHARES.find((share) => share > shown * 1.01) ?? 1)
+        : (SHARES.findLast((share) => share < shown * 0.99) ?? SHARE_MIN),
+    );
+  }
+
+  /** Isolate's help: the file, its size and what it lights up. */
+  #describeIsolation(
+    subject: Subject,
+    state: ViewState,
+    scale: number,
+    width: number,
+    height: number,
+  ): void {
+    const ratio = devicePixelRatio;
+    const side: Side = state.mode === "b" ? "b" : "a";
+    const variant = this.#catalog.variant(state[side]);
+    const share =
+      (subject.width * scale * subject.height * scale) / (width * height);
+    const full = document.fullscreenElement !== null;
+    const area = full ? "the screen" : "the window";
+    const shownWidth = Math.round(subject.width * scale * ratio);
+    const shownHeight = Math.round(subject.height * scale * ratio);
+    const oneToOne = Math.abs(scale * ratio - 1) < 1e-6 ? ", 1:1" : "";
+    const size = [
+      `${percent(share)} of ${area}`,
+      `${String(shownWidth)} × ${String(shownHeight)} screen pixels${oneToOne}`,
+    ];
+    // The share comes from the HDR source; an SDR file has nothing above
+    // SDR white.
+    if (subject.bright_share !== null && variant.family !== "sdr") {
+      size.push(
+        `${percent(share * subject.bright_share)} of ${area} brighter than SDR white`,
+      );
+    }
+    if (variant.display === "jxr-canvas") {
+      size.push(`drawn for SDR white at ${String(sdrWhite())} nits`);
+    }
+    const name =
+      subject.kind === "shot"
+        ? `${subject.title}: ${subject.subtitle}`
+        : subject.title;
+    const lines = [
+      h(
+        "p",
+        { class: "isolate-file" },
+        `${this.#layers[side].tag.textContent} · ${name}`,
+      ),
+      h("p", {}, size.join(" · ")),
+    ];
+    if (!full) {
+      lines.push(
+        h(
+          "p",
+          { class: "isolate-warn" },
+          "Not full screen: the browser's bars and the taskbar stay lit.",
+        ),
+      );
+    }
+    lines.push(h("p", { class: "isolate-keys" }, ISOLATE_KEYS));
+    this.#hud.replaceChildren(...lines);
   }
 
   #stagePoint(event: MouseEvent): [number, number] {
@@ -530,7 +823,7 @@ export class Viewer {
   }
 
   #onPointerDown(event: PointerEvent): void {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || this.#isolated !== null) return;
     const onDivider =
       event.target instanceof Element &&
       event.target.closest(".divider") !== null;
@@ -635,20 +928,29 @@ export class Viewer {
     const height = this.#stage.clientHeight;
     if (width === 0 || height === 0) return;
     const ratio = devicePixelRatio;
-    if (this.#fit) {
-      this.#scale = this.#fitScale(subject);
+    let scale: number;
+    let x: number;
+    let y: number;
+    if (this.#isolated !== null) {
+      [scale, x, y] = this.#isolatedPlace(subject, width, height);
+    } else {
+      if (this.#fit) {
+        this.#scale = this.#fitScale(subject);
+      }
+      const shownWidth = subject.width * this.#scale;
+      const shownHeight = subject.height * this.#scale;
+      const place = (offset: number, shown: number, room: number): number =>
+        this.#fit || shown <= room
+          ? (room - shown) / 2
+          : Math.min(0, Math.max(room - shown, offset));
+      // Whole screen pixels, so that 1:1 stays sharp.
+      this.#x = Math.round(place(this.#x, shownWidth, width) * ratio) / ratio;
+      this.#y = Math.round(place(this.#y, shownHeight, height) * ratio) / ratio;
+      [scale, x, y] = [this.#scale, this.#x, this.#y];
     }
-    const shownWidth = subject.width * this.#scale;
-    const shownHeight = subject.height * this.#scale;
-    const place = (offset: number, shown: number, room: number): number =>
-      this.#fit || shown <= room
-        ? (room - shown) / 2
-        : Math.min(0, Math.max(room - shown, offset));
-    // Whole screen pixels, so that 1:1 stays sharp.
-    this.#x = Math.round(place(this.#x, shownWidth, width) * ratio) / ratio;
-    this.#y = Math.round(place(this.#y, shownHeight, height) * ratio) / ratio;
-    const pixelated = !this.#fit && this.#scale * ratio >= 1.99;
-    const transform = `translate(${String(this.#x)}px, ${String(this.#y)}px) scale(${String(this.#scale)})`;
+    const pixelated =
+      (this.#isolated !== null || !this.#fit) && scale * ratio >= 1.99;
+    const transform = `translate(${String(x)}px, ${String(y)}px) scale(${String(scale)})`;
     for (const side of SIDES) {
       const element = this.#layers[side].shown?.element;
       if (element === undefined) continue;
@@ -682,5 +984,8 @@ export class Viewer {
     this.#zoomButtons
       .get("2:1")
       ?.setAttribute("aria-pressed", String(this.#isZoom(2)));
+    if (this.#isolated !== null) {
+      this.#describeIsolation(subject, state, scale, width, height);
+    }
   }
 }

@@ -99,6 +99,19 @@
           ],
           "title": "Thumbnail"
         },
+        "bright_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bright Share"
+        },
         "files": {
           "items": {
             "$ref": "#/$defs/FileEntry"
@@ -117,6 +130,7 @@
         "height",
         "white_bar",
         "thumbnail",
+        "bright_share",
         "files"
       ],
       "title": "Subject",

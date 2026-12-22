@@ -10,10 +10,12 @@ import numpy as np
 import pytest
 
 from hdrtest.color import (
+    REFERENCE_WHITE_NITS,
     bt709_to_bt2020,
     bt2020_nits_to_hlg,
     pq_eotf,
     pq_oetf,
+    share_above_white,
     srgb_oetf,
 )
 from hdrtest.icc import Transfer, fallback_curve, rec2100_profile, rgb_to_xyz_d50
@@ -42,6 +44,14 @@ def test_hlg_reference_white_is_three_quarters() -> None:
 def test_bt709_white_stays_white_in_bt2020() -> None:
     white = bt709_to_bt2020(np.ones((1, 3), np.float32))
     assert np.allclose(white, 1.0, atol=1e-4)
+
+
+def test_share_above_white_leaves_out_sdr_white_itself() -> None:
+    image = np.zeros((2, 4, 3), np.float32)
+    image[0, 0] = 1000.0
+    image[0, 1] = REFERENCE_WHITE_NITS
+    image[1, 0] = (0.0, 0.0, 5000.0)  # blue: 361 nits of luminance
+    assert share_above_white(image) == 2 / 8
 
 
 def test_srgb_endpoints() -> None:

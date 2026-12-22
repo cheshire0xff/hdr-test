@@ -133,6 +133,9 @@ class Subject(Strict):
     height: int = Field(gt=0)
     white_bar: bool
     thumbnail: str | None
+    # The share of the picture brighter than SDR white, 0 to 1, if known: what
+    # lights a display up past SDR, and so what its brightness limiter answers.
+    bright_share: float | None = Field(ge=0, le=1)
     files: list[FileEntry]
 
 

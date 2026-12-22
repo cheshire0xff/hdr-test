@@ -317,7 +317,9 @@ CHARTS: tuple[Chart, ...] = (
         "Squares from 203 to 8,000 nits, each with its number written 25 % brighter. In "
         "HDR the last readable number is about your display's peak, if the display clips; "
         "tone mapping keeps them all readable but compressed. In SDR the squares are white, "
-        "or gray steps where the browser tone-maps.",
+        "or gray steps where the browser tone-maps. On an OLED, read it in the viewer's "
+        "Isolate mode at a small share of the screen: the more of its screen is lit, the "
+        "lower an OLED's peak.",
         1920,
         1080,
         _ladder,
