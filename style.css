@@ -357,6 +357,31 @@ h3 {
   line-height: 1.5;
   color: var(--body);
 }
+/* Help for each system: the one the page detects opens, the rest stay
+   closed in case it guessed wrong. */
+.system {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--body);
+}
+.system summary {
+  width: fit-content;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.system summary:hover,
+.system[open] summary {
+  color: var(--text);
+}
+.system p {
+  margin: 4px 0 0;
+}
+.system .setting-control {
+  margin-top: 8px;
+}
 
 /* Controls */
 input,

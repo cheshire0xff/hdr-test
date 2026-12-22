@@ -82,10 +82,11 @@
             against stays as you open other files and images.
           </li>
           <li>
-            On an OLED, judge peak brightness in the viewer's Isolate mode: one
-            file alone on black, full screen, at a share of the screen you
+            To see how bright a file really gets, use the viewer's Isolate mode:
+            one file alone on black, full screen, at a share of the screen you
             choose. An OLED dims as more of its screen lights up, so the rest of
-            the page, or the whole chart at full size, holds its peak down.
+            the page holds the file down. It dims everything together, so which
+            numbers you can read stays the same; how bright they look doesn't.
           </li>
         </ol>
         <p id="status" class="status" hidden></p>
@@ -106,7 +107,7 @@
         </p>
         <dl id="capabilities" class="facts"></dl>
         <div class="settings">
-          <div class="setting">
+          <div class="setting" id="sdr-white-setting">
             <label class="setting-control">
               <span class="setting-name">SDR white for JPEG XR</span>
               <input
@@ -120,12 +121,43 @@
             <p class="setting-help">
               JPEG XR stores absolute light: 1.0 is 80 nits. The page draws it
               on a canvas whose 1.0 is your display's SDR white, so it has to
-              know how bright that white is. On Windows it is 80 nits plus 4 for
-              each step of the SDR content brightness slider, in Settings ›
-              System › Display › HDR. The default, 203 nits, is the reference
-              white of ITU-R BT.2408, and every other file on this page puts SDR
-              white there.
+              know how bright that white is, and browsers don't tell pages. The
+              default, 203 nits, is the reference white of ITU-R BT.2408, and
+              every other file on this page puts SDR white there. Where to find
+              yours:
             </p>
+            <details class="system" data-system="windows">
+              <summary>Windows</summary>
+              <p>
+                80 nits plus 4 for each step of the SDR content brightness
+                slider, in Settings › System › Display › HDR. Type the slider's
+                value and the page works out the nits.
+              </p>
+              <label class="setting-control">
+                Slider at
+                <input
+                  id="sdr-slider"
+                  class="number"
+                  type="number"
+                  inputmode="numeric"
+                />
+              </label>
+            </details>
+            <details class="system" data-system="apple-android">
+              <summary>Mac, iPhone, iPad and Android</summary>
+              <p>
+                SDR white usually follows the brightness setting, so there is no
+                number to type. Leave 203: the JPEG XR files then show light
+                relative to your SDR white, not in absolute nits.
+              </p>
+            </details>
+            <details class="system" data-system="other">
+              <summary>Linux and other systems</summary>
+              <p>
+                If your system's HDR settings give SDR white in nits, type that
+                number. If not, leave 203.
+              </p>
+            </details>
           </div>
           <div class="setting" id="range-limit-setting">
             <label class="setting-control">
