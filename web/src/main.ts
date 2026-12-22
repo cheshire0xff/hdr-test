@@ -10,9 +10,10 @@ import { byId, messageOf } from "./dom";
 import { renderFormats, renderTools } from "./formats";
 import type { Manifest } from "./generated/manifest";
 import { Matrix } from "./matrix";
-import { bindSdrWhiteInput } from "./settings";
+import { bindSdrWhiteInput, bindSliderInput } from "./settings";
 import { renderShots } from "./shots";
 import { parseHash } from "./state";
+import { openSystemHelp } from "./systems";
 import { Viewer } from "./viewer";
 
 async function loadManifest(): Promise<Manifest> {
@@ -46,6 +47,8 @@ function bindRangeLimit(select: HTMLSelectElement, setting: HTMLElement): void {
 async function start(): Promise<void> {
   renderCapabilities(byId("capabilities", HTMLDListElement));
   bindSdrWhiteInput(byId("sdr-white", HTMLInputElement));
+  bindSliderInput(byId("sdr-slider", HTMLInputElement));
+  openSystemHelp(byId("sdr-white-setting", HTMLElement));
   bindRangeLimit(
     byId("range-limit", HTMLSelectElement),
     byId("range-limit-setting", HTMLElement),

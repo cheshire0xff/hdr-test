@@ -54,6 +54,46 @@ export function onSdrWhite(listener: Listener): () => void {
   };
 }
 
+/** Windows' slider: 80 nits plus 4 for each of its 100 steps. */
+const SLIDER_BASE = 80;
+const SLIDER_STEP = 4;
+export const SLIDER_MAX = (SDR_WHITE_MAX - SLIDER_BASE) / SLIDER_STEP;
+
+/** The SDR white, in nits, that Windows' slider gives at `step`. */
+export function sliderNits(step: number): number {
+  return SLIDER_BASE + SLIDER_STEP * step;
+}
+
+/** The slider step that gives `nits`, or null if no whole step does. */
+export function sliderStep(nits: number): number | null {
+  const step = (nits - SLIDER_BASE) / SLIDER_STEP;
+  return Number.isInteger(step) && step >= 0 && step <= SLIDER_MAX
+    ? step
+    : null;
+}
+
+/**
+ * A number input for Windows' SDR content brightness slider, bound to the
+ * setting both ways; empty when the setting is between two steps.
+ */
+export function bindSliderInput(input: HTMLInputElement): void {
+  input.min = "0";
+  input.max = String(SLIDER_MAX);
+  input.step = "1";
+  const show = (nits: number): void => {
+    const step = sliderStep(nits);
+    input.value = step === null ? "" : String(step);
+  };
+  show(current);
+  input.addEventListener("change", () => {
+    if (Number.isFinite(input.valueAsNumber)) {
+      setSdrWhite(sliderNits(Math.round(input.valueAsNumber)));
+    }
+    show(current);
+  });
+  onSdrWhite(show);
+}
+
 /** A number input bound to the setting, both ways. */
 export function bindSdrWhiteInput(input: HTMLInputElement): void {
   input.min = String(SDR_WHITE_MIN);

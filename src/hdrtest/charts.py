@@ -315,11 +315,16 @@ CHARTS: tuple[Chart, ...] = (
         "ladder",
         "Peak ladder",
         "Squares from 203 to 8,000 nits, each with its number written 25 % brighter. In "
-        "HDR the last readable number is about your display's peak, if the display clips; "
-        "tone mapping keeps them all readable but compressed. In SDR the squares are white, "
-        "or gray steps where the browser tone-maps. On an OLED, read it in the viewer's "
-        "Isolate mode at a small share of the screen: the more of its screen is lit, the "
-        "lower an OLED's peak.",
+        "HDR a number shows while the display can still go brighter than its square: "
+        "where the display clips, its peak lies between the last readable number and the "
+        "next one. Where the browser tone-maps, the numbers stay readable far past the peak. "
+        "Chrome on Windows tone-maps PQ images to the display: on a 1,000-nit OLED the "
+        "numbers read up to 5,000 in the AVIF without metadata and up to 8,000 in the one "
+        "whose metadata gives a 10,000-nit peak, but only up to 800 in the JPEG XR, which "
+        "the page draws on a canvas the browser doesn't tone-map, with SDR white set to "
+        "Windows' own. The readings were the same at every size in Isolate: that OLED's "
+        "brightness limiter dims the whole picture, not its brightest parts. In SDR the "
+        "squares are white, or gray steps where the browser tone-maps.",
         1920,
         1080,
         _ladder,
