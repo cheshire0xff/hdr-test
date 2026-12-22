@@ -350,10 +350,16 @@ def make_probes(programs: Programs, log: Log) -> None:
 def build_code(log: Log) -> None:
     """The JPEG XR encoder and decoder, and the page's script."""
     run(["cargo", "build", "--release", "-p", "jxr-encode"], cwd=RUST)
+    # The decoder's panic messages carry the paths of its sources, which are
+    # under the home folder (Cargo's and rustup's); the site is public.
+    home = Path.home()
     run(
         ["cargo", "build", "--release", "--target", "wasm32-unknown-unknown", "-p", "jxr-wasm"],
         cwd=RUST,
+        env={"CARGO_ENCODED_RUSTFLAGS": f"--remap-path-prefix={home}=~"},
     )
+    if str(home).encode() in WASM.read_bytes():
+        raise ValueError(f"{WASM.name} still names the home folder")
     npm = shutil.which("npm")
     if npm is None:
         raise FileNotFoundError("npm is not on PATH")

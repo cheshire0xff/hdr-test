@@ -3,11 +3,12 @@ tools and this repository's own jxr-encode."""
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,13 +19,17 @@ class ToolError(RuntimeError):
     pass
 
 
-def run(args: Sequence[str | Path], cwd: Path | None = None) -> str:
-    """Runs a program and returns what it printed; raises ToolError when it fails."""
+def run(
+    args: Sequence[str | Path], cwd: Path | None = None, env: Mapping[str, str] | None = None
+) -> str:
+    """Runs a program and returns what it printed; raises ToolError when it fails.
+    `env` adds to the environment."""
     words = [str(arg) for arg in args]
     try:
         result = subprocess.run(
             words,
             cwd=cwd,
+            env=None if env is None else {**os.environ, **env},
             capture_output=True,
             text=True,
             encoding="utf-8",
