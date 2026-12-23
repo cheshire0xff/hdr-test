@@ -63,6 +63,9 @@ cd rust; cargo fmt --check; cargo clippy --all-targets; cargo test; cd ..
 cd web; npm run check; cd ..
 ```
 
+CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull
+request, on Linux, and fails on clippy's warnings too.
+
 The page's types for `manifest.json` come from the pydantic `Manifest` model:
 after changing it, run `npm run types` in `web/`.
 
