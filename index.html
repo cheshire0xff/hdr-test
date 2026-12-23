@@ -47,25 +47,46 @@
         </svg>
         cheshire0xff
       </a>
-      <nav class="site-nav" aria-label="Sections">
+      <nav class="site-nav advanced-only" aria-label="Sections">
         <a href="#setup">Your setup</a>
         <a href="#charts">Charts</a>
         <a href="#shots">Screenshots</a>
         <a href="#formats">Formats</a>
         <a href="#about">About</a>
       </nav>
+      <div class="tools" role="group" aria-label="How much to show">
+        <button
+          type="button"
+          class="tool"
+          data-set-level="simple"
+          title="One chart and the screenshots, in the main formats"
+        >
+          Simple
+        </button>
+        <button
+          type="button"
+          class="tool"
+          data-set-level="advanced"
+          title="Every format, chart and setting"
+        >
+          Advanced
+        </button>
+      </div>
     </header>
 
     <main id="content">
       <section class="intro">
         <h1>HDR test</h1>
-        <p class="standfirst">
+        <p class="standfirst simple-only">
+          Does your browser show HDR images in HDR, and in which formats?
+        </p>
+        <p class="standfirst advanced-only">
           Which HDR images does your browser show in HDR, and how? The same test
           charts and game screenshots in every way the web can carry HDR: PQ and
           HLG in AVIF, PNG, JPEG XL and JPEG, Ultra HDR and AVIF gain maps, and
           the JPEG XR files that Windows and the NVIDIA app save.
         </p>
-        <ol class="steps">
+        <ol class="steps advanced-only">
           <li>
             Turn on HDR for your display. On Windows that is Settings › System ›
             Display › Use HDR.
@@ -99,14 +120,14 @@
       </section>
 
       <section id="setup" class="section">
-        <h2>Your browser and display</h2>
-        <p class="lede">
+        <h2 class="advanced-only">Your browser and display</h2>
+        <p class="lede advanced-only">
           What this browser says about itself and your screen. A page can't see
           how bright the screen is or how much headroom it has above SDR white:
           the charts show that.
         </p>
         <dl id="capabilities" class="facts"></dl>
-        <div class="settings">
+        <div class="settings advanced-only">
           <div class="setting" id="sdr-white-setting">
             <label class="setting-control">
               <span class="setting-name">SDR white for JPEG XR</span>
@@ -178,25 +199,40 @@
       </section>
 
       <section id="charts" class="section">
-        <h2>Test charts</h2>
-        <p class="lede">
+        <p class="lede simple-only">
+          One chart in the main formats. In HDR, its band is plain white and the
+          word in it brighter still. If the word is gone, or the band is gray,
+          your browser shows that file in SDR.
+        </p>
+        <div id="check" class="check simple-only"></div>
+        <p class="fine simple-only">
+          Open one to compare it with SDR.
+          <a href="#charts" data-set-level="advanced">Advanced</a> has every
+          format, more charts and the settings.
+        </p>
+        <h2 class="advanced-only">Test charts</h2>
+        <p class="lede advanced-only">
           Each row is one way of storing the same charts, each column one chart.
           All files of a chart hold the same light, made from one master in
           absolute nits, so any difference between the rows is the format, the
           encoder or the browser. Turn columns off to make the rest bigger.
         </p>
-        <p class="lede">
+        <p class="lede advanced-only">
           Click an image to compare it with another file of the same chart: at
           first the clipped SDR file, then whichever you compared against last,
           so you can go down a column against one reference.
         </p>
-        <ul id="chart-list" class="chart-list"></ul>
-        <div id="matrix" class="matrix"></div>
+        <ul id="chart-list" class="chart-list advanced-only"></ul>
+        <div id="matrix" class="matrix advanced-only"></div>
       </section>
 
       <section id="shots" class="section">
         <h2>Game screenshots</h2>
-        <p class="lede">
+        <p class="lede simple-only">
+          HDR captures from games. The pictures here are SDR previews: open one
+          to compare it in HDR and SDR.
+        </p>
+        <p class="lede advanced-only">
           HDR captures from games, as the NVIDIA app saved them (JPEG XR) and
           converted to the formats people share. Click a screenshot to compare
           two of its files: HDR against SDR at first, then the pair you compared
@@ -205,7 +241,7 @@
         <ul id="shot-list" class="shots"></ul>
       </section>
 
-      <section id="formats" class="section">
+      <section id="formats" class="section advanced-only">
         <h2>Formats</h2>
         <p class="lede">
           What every row holds, how it says so, and what made it.
@@ -218,7 +254,7 @@
       <section id="about" class="section">
         <h2>About</h2>
         <div class="prose">
-          <p>
+          <p class="advanced-only">
             The charts are drawn in absolute linear light, BT.709 primaries in
             nits, and every file of a chart is made from that one master. The
             page's own build writes the PNG files and the PQ JPEG.
@@ -230,18 +266,20 @@
             other AVIF files. The AVIF gain maps are converted from the Ultra
             HDR files, so that both hold the same gain map.
           </p>
-          <p>
+          <p class="advanced-only">
             JPEG XR is decoded in your browser by the
             <a href="https://crates.io/crates/jxr">jxr</a> crate, compiled to
-            WebAssembly, and drawn on a WebGPU canvas in extended range. The
-            source, the build and the chart code are at
+            WebAssembly, and drawn on a WebGPU canvas in extended range.
+          </p>
+          <p>
+            The source, the build and the chart code are at
             <a href="https://github.com/cheshire0xff/hdr-test"
               >github.com/cheshire0xff/hdr-test</a
             >.
           </p>
         </div>
-        <h3>Made with</h3>
-        <dl id="tools" class="facts facts-compact"></dl>
+        <h3 class="advanced-only">Made with</h3>
+        <dl id="tools" class="facts facts-compact advanced-only"></dl>
         <p class="fine">
           The screenshots were captured in game by cheshire0xff; the games and
           their art belong to their publishers. The charts, the code and the
