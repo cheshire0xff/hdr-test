@@ -18,6 +18,12 @@ typescript-eslint's strict type-checked rules and prettier. Don't silence
 them with `# type: ignore`, `#[allow]`, `any` or `eslint-disable`; fix the
 code.
 
+## Pushing to `main`
+
+GitHub takes a commit on `main` only once its checks have passed. Push it to
+another branch first, wait for CI, then push the same commit to `main` or
+merge a pull request.
+
 ## Screenshots
 
 `shots.toml` names each screenshot by its game and its capture's file name.
