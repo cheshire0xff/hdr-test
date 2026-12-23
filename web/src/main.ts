@@ -9,9 +9,11 @@ import { Catalog } from "./catalog";
 import { byId, messageOf } from "./dom";
 import { renderFormats, renderTools } from "./formats";
 import type { Manifest } from "./generated/manifest";
+import { showLevel, startLevel } from "./level";
 import { Matrix } from "./matrix";
 import { bindSdrWhiteInput, bindSliderInput } from "./settings";
 import { renderShots } from "./shots";
+import { renderCheck } from "./simple";
 import { parseHash } from "./state";
 import { openSystemHelp } from "./systems";
 import { Viewer } from "./viewer";
@@ -45,6 +47,7 @@ function bindRangeLimit(select: HTMLSelectElement, setting: HTMLElement): void {
 }
 
 async function start(): Promise<void> {
+  startLevel();
   renderCapabilities(byId("capabilities", HTMLDListElement));
   bindSdrWhiteInput(byId("sdr-white", HTMLInputElement));
   bindSliderInput(byId("sdr-slider", HTMLInputElement));
@@ -54,6 +57,7 @@ async function start(): Promise<void> {
     byId("range-limit-setting", HTMLElement),
   );
   const catalog = new Catalog(await loadManifest());
+  renderCheck(byId("check", HTMLDivElement), catalog);
   new Matrix(
     catalog,
     byId("matrix", HTMLDivElement),
@@ -74,9 +78,12 @@ async function start(): Promise<void> {
   // The browser looked for a section named in the address before the page
   // was built; look again now that it is.
   if (!viewer.isOpen && location.hash.length > 1) {
-    document
-      .getElementById(decodeURIComponent(location.hash.slice(1)))
-      ?.scrollIntoView();
+    const target = document.getElementById(
+      decodeURIComponent(location.hash.slice(1)),
+    );
+    // Simple doesn't have every section a link can name.
+    if (target?.closest(".advanced-only")) showLevel("advanced");
+    target?.scrollIntoView();
   }
 }
 

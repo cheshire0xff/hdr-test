@@ -178,6 +178,7 @@ export function renderCapabilities(list: HTMLDListElement): void {
       element = replacement;
     };
   };
+  // The first: it is the only one Simple shows (see style.css).
   const display = slot(displayRow());
   matchMedia("(dynamic-range: high)").addEventListener("change", () => {
     display(displayRow());

@@ -21,6 +21,11 @@ per screen pixel. Its Isolate mode shows one file alone on black, full screen,
 at a share of the screen you choose, so that an OLED's brightness limiter
 answers to that file alone.
 
+All of that is the page's Advanced level. Phones start in Simple: one chart and
+the screenshots, in the main formats, with a smaller viewer. A switch at the top
+changes the level, and the page remembers it. What Simple shows is listed in
+`web/src/simple.ts`.
+
 ## What is where
 
 | Path | What |

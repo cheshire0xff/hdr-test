@@ -7,14 +7,18 @@
  * Isolate shows one of the two files alone on black, full screen, sized as a
  * share of the screen. An OLED dims as more of its screen lights up, so a
  * peak-brightness test needs nothing else lit and a known share.
+ *
+ * In Simple the toolbar keeps only what a phone has room for: the two files,
+ * what to show of them, fit and 1:1.
  */
 
 import type { Catalog } from "./catalog";
 import { formatBytes, h, messageOf } from "./dom";
 import type { FileEntry, Subject, VariantInfo } from "./generated/manifest";
 import { load, release, type Shown } from "./media";
-import { ANY_PAIR, Pairs } from "./pairs";
+import { ANY_PAIR, type Pair, Pairs } from "./pairs";
 import { bindSdrWhiteInput, sdrWhite } from "./settings";
+import { named, offers } from "./simple";
 import { type Mode, type ViewState, stateHash } from "./state";
 
 type Side = "a" | "b";
@@ -167,12 +171,16 @@ class Layer {
   }
 }
 
+/** The classes of a button that Simple leaves out. */
+const ADVANCED_TOOL = "tool advanced-only";
+
 function button(
   text: string,
   title: string,
   onClick: () => void,
+  classes = "tool",
 ): HTMLButtonElement {
-  const element = h("button", { type: "button", class: "tool", title }, text);
+  const element = h("button", { type: "button", class: classes, title }, text);
   element.addEventListener("click", onClick);
   return element;
 }
@@ -194,9 +202,9 @@ export class Viewer {
   };
   readonly #modeButtons = new Map<Mode, HTMLButtonElement>();
   readonly #zoomButtons = new Map<ZoomPreset, HTMLButtonElement>();
-  readonly #zoomReadout = h("span", { class: "zoom-readout" });
+  readonly #zoomReadout = h("span", { class: "zoom-readout advanced-only" });
   readonly #sdrSetting: HTMLElement;
-  readonly #info = h("div", { class: "viewer-info" });
+  readonly #info = h("div", { class: "viewer-info advanced-only" });
   readonly #hud = h("div", { class: "isolate-hud" });
   /** Isolate's state: the mode to go back to, and whether it went full screen. */
   #isolated: { readonly mode: Mode; readonly fullscreen: boolean } | null =
@@ -241,7 +249,7 @@ export class Viewer {
     this.#sdrSetting = h(
       "label",
       {
-        class: "field",
+        class: "field advanced-only",
         title: "The SDR white the page assumes when it draws JPEG XR",
       },
       "SDR white",
@@ -265,14 +273,19 @@ export class Viewer {
     for (const [zoom, text, title] of ZOOMS) {
       this.#zoomButtons.set(
         zoom,
-        button(text, title, () => {
-          this.#zoomPreset(zoom);
-        }),
+        button(
+          text,
+          title,
+          () => {
+            this.#zoomPreset(zoom);
+          },
+          zoom === "2:1" ? ADVANCED_TOOL : "tool",
+        ),
       );
     }
     const keys = h(
       "details",
-      { class: "keys" },
+      { class: "keys advanced-only" },
       h("summary", { class: "tool" }, "Keys"),
       h(
         "dl",
@@ -285,11 +298,21 @@ export class Viewer {
     return h(
       "div",
       { class: "viewer-bar" },
-      h("label", { class: "field" }, "Image", this.#subjectSelect),
+      h(
+        "label",
+        { class: "field advanced-only" },
+        "Image",
+        this.#subjectSelect,
+      ),
       h("label", { class: "field" }, "A", this.#selects.a),
-      button("⇄", "Swap A and B (Space)", () => {
-        this.#swap();
-      }),
+      button(
+        "⇄",
+        "Swap A and B (Space)",
+        () => {
+          this.#swap();
+        },
+        ADVANCED_TOOL,
+      ),
       h("label", { class: "field" }, "B", this.#selects.b),
       h("span", { class: "tools", role: "group", "aria-label": "Show" }, [
         ...this.#modeButtons.values(),
@@ -309,10 +332,16 @@ export class Viewer {
         () => {
           this.#isolate();
         },
+        ADVANCED_TOOL,
       ),
-      button("Full screen", "Full screen (F)", () => {
-        this.#toggleFullscreen();
-      }),
+      button(
+        "Full screen",
+        "Full screen (F)",
+        () => {
+          this.#toggleFullscreen();
+        },
+        ADVANCED_TOOL,
+      ),
       button("Close", "Close (Esc)", () => {
         this.#dialog.close();
       }),
@@ -340,10 +369,19 @@ export class Viewer {
       this.#subjectSelect.append(group("Screenshots", shots));
   }
 
-  #fillVariants(subject: Subject): void {
+  #variant(subject: Subject, id: string): VariantInfo {
+    return named(subject.kind, this.#catalog.variant(id));
+  }
+
+  /** The files to pick from: those of the page's level, and the pair shown. */
+  #fillVariants(subject: Subject, pair: Pair): void {
+    const groups = this.#catalog.groups(
+      subject,
+      (id) => offers(subject.kind, id) || id === pair.a || id === pair.b,
+    );
     for (const side of SIDES) {
       this.#selects[side].replaceChildren(
-        ...this.#catalog.groups(subject).map(({ info, files }) =>
+        ...groups.map(({ info, files }) =>
           h(
             "optgroup",
             { label: info.title },
@@ -351,7 +389,7 @@ export class Viewer {
               h(
                 "option",
                 { value: file.variant },
-                `${this.#catalog.variant(file.variant).label} · ${formatBytes(file.bytes)}`,
+                `${this.#variant(subject, file.variant).label} · ${formatBytes(file.bytes)}`,
               ),
             ),
           ),
@@ -497,7 +535,7 @@ export class Viewer {
     if (subject === undefined) return;
     if (subject !== this.#subject) {
       this.#subject = subject;
-      this.#fillVariants(subject);
+      this.#fillVariants(subject, state);
       this.#subjectSelect.value = subject.id;
     }
     this.#state = state;
@@ -506,7 +544,7 @@ export class Viewer {
       const id = state[side];
       const file = this.#catalog.file(subject, id);
       if (file === undefined) continue;
-      const variant = this.#catalog.variant(id);
+      const variant = this.#variant(subject, id);
       this.#selects[side].value = id;
       const alt = `${subject.title}, ${variant.label}`;
       this.#layers[side].show(side, variant, file, alt, () => {

@@ -102,6 +102,12 @@ kbd {
 [hidden] {
   display: none !important;
 }
+/* What only one level of the page has (level.ts). Until the script has
+   picked the level, neither shows, so that the wrong one never flashes by. */
+html:not([data-level="simple"]) .simple-only,
+html:not([data-level="advanced"]) .advanced-only {
+  display: none !important;
+}
 
 .skip-link {
   position: absolute;
@@ -170,6 +176,20 @@ kbd {
 .site-nav a:hover {
   color: var(--accent);
   background: var(--pill);
+}
+/* As tall as the links, and no wider when pressed, so that nothing in the
+   header moves as the level changes */
+.site-header .tools .tool {
+  padding: 10px;
+  font-weight: 600;
+}
+/* No room for both on one line: the links get their own, under the switch */
+@media (max-width: 940px) {
+  .site-nav {
+    order: 1;
+    width: 100%;
+    margin-left: -16px;
+  }
 }
 
 .site-footer {
@@ -300,6 +320,13 @@ h3 {
   line-height: 1.4;
   color: var(--body);
 }
+/* Simple shows the first fact alone: whether the display is in HDR. */
+html[data-level="simple"] #capabilities .fact + .fact {
+  display: none;
+}
+html[data-level="simple"] :is(#setup, #charts) {
+  margin-top: 24px;
+}
 .fact[data-state="yes"] .fact-value {
   color: var(--accent);
 }
@@ -405,6 +432,22 @@ select,
 select:hover,
 .number:hover {
   border-color: var(--muted);
+}
+
+/* Simple's one chart, in each of its files */
+.check {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 14px;
+  max-width: 1400px;
+}
+.cell-name {
+  font-size: 15px;
+  color: var(--text);
+}
+.cell:hover .cell-name,
+.cell:focus-visible .cell-name {
+  color: var(--accent);
 }
 
 /* The chart list and the matrix */
@@ -769,6 +812,8 @@ select:hover,
 .viewer {
   width: 100vw;
   height: 100vh;
+  /* Without what a phone's browser covers with its bars */
+  height: 100dvh;
   max-width: none;
   max-height: none;
   margin: 0;
@@ -799,11 +844,21 @@ select:hover,
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   color: var(--muted);
 }
 .field select {
+  min-width: 0;
   max-width: 340px;
   color: var(--text);
+}
+/* The two files side by side, on a phone each on half of the toolbar */
+html[data-level="simple"] .field {
+  flex: 1 1 140px;
+  max-width: 340px;
+}
+html[data-level="simple"] .field select {
+  flex: 1;
 }
 .subject-select {
   max-width: 400px;
@@ -818,6 +873,7 @@ select:hover,
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-small);
+  font-family: var(--font-display);
   font-size: 14px;
   cursor: pointer;
 }
@@ -1065,6 +1121,9 @@ kbd {
 
 /* Narrow screens: labels above their row of cells */
 @media (max-width: 900px) {
+  .check {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .matrix {
     grid-template-columns: repeat(var(--columns, 5), minmax(0, 1fr));
   }
@@ -1077,5 +1136,30 @@ kbd {
   }
   .viewer-info {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Phones: the header as on the main site */
+@media (max-width: 640px) {
+  .site-header {
+    padding: 20px 0 12px;
+  }
+  .site-nav {
+    margin-left: -10px;
+  }
+  .site-nav a {
+    padding: 8px 10px;
+  }
+  /* Five columns leave no room for more than the file's size. */
+  .matrix-title {
+    font-size: 13px;
+  }
+  .cell-compare {
+    display: none;
+  }
+  /* On two lines where they must, so that the loading status shows */
+  .tag {
+    border-radius: 14px;
+    white-space: normal;
   }
 }

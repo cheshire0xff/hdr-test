@@ -64,12 +64,17 @@ export class Catalog {
     return subject.files.find((file) => file.variant === variant);
   }
 
-  /** The subject's files grouped by family, in the page's order. */
-  groups(subject: Subject): { info: FamilyInfo; files: FileEntry[] }[] {
+  /** The subject's files that `offered` keeps, by family, in the page's order. */
+  groups(
+    subject: Subject,
+    offered: (variant: string) => boolean,
+  ): { info: FamilyInfo; files: FileEntry[] }[] {
     return FAMILIES.map((info) => ({
       info,
       files: subject.files.filter(
-        (file) => this.variant(file.variant).family === info.family,
+        (file) =>
+          this.variant(file.variant).family === info.family &&
+          offered(file.variant),
       ),
     })).filter((group) => group.files.length > 0);
   }

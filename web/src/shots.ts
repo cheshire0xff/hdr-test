@@ -55,11 +55,11 @@ export function renderShots(
         ),
         h("p", { class: "shot-caption" }, shot.subtitle),
         shot.description
-          ? h("p", { class: "shot-meta" }, shot.description)
+          ? h("p", { class: "shot-meta advanced-only" }, shot.description)
           : null,
         h(
           "p",
-          { class: "shot-pairs" },
+          { class: "shot-pairs advanced-only" },
           PAIRS.map(([text, a, b]) =>
             h("a", { class: "pair", href: link(shot, a, b) }, text),
           ),

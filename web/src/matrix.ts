@@ -1,43 +1,22 @@
-/**
- * The chart matrix: a row for every encoding, a column for every chart.
- * Files load as they scroll into view; each cell opens the viewer with its
- * file as A, against the file the viewer compared last.
- */
+/** The chart matrix: a row for every encoding, a column for every chart. */
 
 import { type Catalog, FAMILIES } from "./catalog";
-import { formatBytes, h, messageOf } from "./dom";
+import { Cells } from "./cells";
+import { formatBytes, h } from "./dom";
 import type { FileEntry, Subject, VariantInfo } from "./generated/manifest";
-import { load, release, type Shown } from "./media";
 import { stateHash } from "./state";
-
-/** Start loading cells this far below the screen. */
-const LOAD_AHEAD = "800px 0px";
 
 export class Matrix {
   readonly #catalog: Catalog;
   readonly #grid: HTMLElement;
   readonly #legend: HTMLElement;
   readonly #hidden = new Set<string>();
-  readonly #shown = new Set<Shown>();
-  readonly #pending = new Map<Element, () => void>();
-  readonly #observer: IntersectionObserver;
+  readonly #cells = new Cells();
 
   constructor(catalog: Catalog, grid: HTMLElement, legend: HTMLElement) {
     this.#catalog = catalog;
     this.#grid = grid;
     this.#legend = legend;
-    this.#observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          this.#observer.unobserve(entry.target);
-          const start = this.#pending.get(entry.target);
-          this.#pending.delete(entry.target);
-          start?.();
-        }
-      },
-      { rootMargin: LOAD_AHEAD },
-    );
     this.#renderLegend();
     this.#render();
   }
@@ -71,10 +50,7 @@ export class Matrix {
   }
 
   #render(): void {
-    for (const shown of this.#shown) release(shown);
-    this.#shown.clear();
-    for (const target of this.#pending.keys()) this.#observer.unobserve(target);
-    this.#pending.clear();
+    this.#cells.clear();
     const charts = this.#charts();
     this.#grid.replaceChildren();
     this.#grid.style.setProperty(
@@ -140,63 +116,12 @@ export class Matrix {
   }
 
   #cell(chart: Subject, variant: VariantInfo, file: FileEntry): HTMLElement {
-    const href = stateHash({
-      subject: chart.id,
-      a: variant.id,
-      b: "",
-      mode: "split",
-    });
-    const status = h("span", { class: "cell-status" }, "");
-    const media = h(
-      "span",
-      {
-        class: "media",
-        style: `aspect-ratio: ${String(chart.width)} / ${String(chart.height)}`,
-      },
-      status,
+    return this.#cells.create(
+      chart,
+      variant,
+      file,
+      h("span", { class: "cell-size" }, formatBytes(file.bytes)),
+      h("span", { class: "compare cell-compare" }, "Compare"),
     );
-    const cell = h(
-      "a",
-      {
-        class: "cell",
-        href,
-        title: `${chart.title}, ${variant.label}: compare with another file`,
-      },
-      media,
-      chart.white_bar ? h("span", { class: "white-bar" }) : null,
-      h(
-        "span",
-        { class: "cell-foot" },
-        h("span", { class: "cell-size" }, formatBytes(file.bytes)),
-        h("span", { class: "compare cell-compare" }, "Compare"),
-      ),
-    );
-    this.#pending.set(cell, () => {
-      const alt = `${chart.title}, ${variant.label}`;
-      const pixels = Math.max(1, media.clientWidth * devicePixelRatio);
-      const report = (text: string): void => {
-        status.textContent = text;
-      };
-      load(file, variant, alt, report, chart.width / pixels).then(
-        (shown) => {
-          if (!cell.isConnected) {
-            release(shown);
-            return;
-          }
-          this.#shown.add(shown);
-          media.prepend(shown.element);
-          status.textContent = "";
-          if (shown.kind === "canvas" && !shown.canvas.extended) {
-            cell.append(h("span", { class: "cell-flag" }, "SDR canvas"));
-          }
-        },
-        (error: unknown) => {
-          cell.classList.add("cell-failed");
-          status.textContent = `Not shown: ${messageOf(error)}.`;
-        },
-      );
-    });
-    this.#observer.observe(cell);
-    return cell;
   }
 }

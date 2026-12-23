@@ -6,6 +6,8 @@
 
 import type { Catalog } from "./catalog";
 import type { Subject } from "./generated/manifest";
+import { level } from "./level";
+import { offers } from "./simple";
 
 type Kind = Subject["kind"];
 
@@ -59,6 +61,17 @@ export class Pairs {
   }
 
   /**
+   * The pair to go on from: the last one shown. Simple goes on from its A
+   * only, if Simple has that file, and always against SDR.
+   */
+  #previous(kind: Kind): Pair {
+    const last = this.#lastPair(kind);
+    if (level() === "advanced") return last;
+    const first = FIRST_PAIR[kind];
+    return { a: offers(kind, last.a) ? last.a : first.a, b: first.b };
+  }
+
+  /**
    * The pair to show for a subject: the files asked for where it has them.
    * A side asked for nothing, or for a file the subject lacks, gets the file
    * last shown for this kind of subject, then the first pair's. B is only the
@@ -67,7 +80,7 @@ export class Pairs {
   choose(subject: Subject, wanted: Pair): Pair {
     const has = (id: string): boolean =>
       this.#catalog.file(subject, id) !== undefined;
-    const last = this.#lastPair(subject.kind);
+    const last = this.#previous(subject.kind);
     const first = FIRST_PAIR[subject.kind];
     const every = subject.files.map((file) => file.variant);
     const a = [wanted.a, last.a, first.a, ...every].find(has) ?? "";
